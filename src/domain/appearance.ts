@@ -1,4 +1,5 @@
 export const PALETTES = {
+  paper: { accent: '#af391d', primary: '#b33d20', background: '#f7f7f3' },
   ocean: { accent: '#00e5ff', primary: '#096bc8', background: '#05060d' },
   jade: { accent: '#68f4bd', primary: '#087554', background: '#04100e' },
   violet: { accent: '#cfadff', primary: '#7347c0', background: '#100b19' },
@@ -16,7 +17,7 @@ export interface Appearance {
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
-  palette: 'ocean', opacity: 42, speed: 0, strength: 55, followPointer: false,
+  palette: 'paper', opacity: 42, speed: 0, strength: 55, followPointer: false,
 };
 
 function percent(value: unknown, fallback: number): number {

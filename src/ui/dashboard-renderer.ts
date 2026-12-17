@@ -87,10 +87,20 @@ export class DashboardRenderer {
 
     const shell = container.createDiv({ cls: 'curiosity-dashboard-shell' });
     shell.dataset.activeTab = activeTab;
-    renderHero(shell, model, handlers, t);
-
-    const content = shell.createDiv({ cls: 'curiosity-content' });
-    const tabs = content.createDiv({
+    shell.addClass('curiosity-edition');
+    shell.setAttr('data-palette', handlers.theme?.current.palette ?? 'paper');
+    const rail = shell.createEl('aside', { cls: 'studio-rail' });
+    const brand = rail.createDiv({ cls: 'studio-brand' });
+    const logo = brand.createSpan({ attr: { 'aria-hidden': 'true' } });
+    if (model.logoUrl) logo.addClass('studio-logo');
+    else setIcon(logo, 'aperture');
+    brand.createSpan({ text: 'Curiosity' });
+    rail.createDiv({ cls: 'studio-label', text: t.t('tabs.aria') });
+    const icons = {
+      overview: 'layout-dashboard', tasks: 'square-check-big', workflow: 'workflow',
+      promote: 'flag', discover: 'compass', data: 'chart-column',
+    };
+    const tabs = rail.createDiv({
       cls: 'curiosity-view-tabs',
       attr: { 'aria-label': t.t('tabs.aria'), role: 'tablist' },
     });
@@ -101,6 +111,8 @@ export class DashboardRenderer {
         text: label,
         type: 'button',
         attr: {
+          title: label,
+          'aria-label': label,
           'aria-controls': `curiosity-panel-${id}`,
           'aria-selected': String(selected),
           id: `curiosity-tab-${id}`,
@@ -108,6 +120,7 @@ export class DashboardRenderer {
           tabindex: selected ? '0' : '-1',
         },
       });
+      setIcon(button.createSpan({ attr: { 'aria-hidden': 'true' } }), icons[id]);
       button.addEventListener('click', () => void handlers.selectTab(id));
       return { button, id };
     });
@@ -125,6 +138,10 @@ export class DashboardRenderer {
       });
     }
 
+    rail.createDiv({ cls: 'studio-label', text: t.t('dock.aria') });
+    renderDock(rail, model, handlers, t);
+    renderHero(shell, model, handlers, t, activeTab);
+    const content = shell.createDiv({ cls: 'curiosity-content' });
     for (const { id } of tabsConfig) {
       const active = id === activeTab;
       const panel = content.createDiv({
@@ -162,7 +179,6 @@ export class DashboardRenderer {
       }
     }
 
-    renderDock(shell, model, handlers, t);
     renderFooter(shell, t);
 
     const activeButton = buttons.find(({ id }) => id === activeTab)?.button;
@@ -203,8 +219,8 @@ function renderFooter(shell: HTMLElement, t: Translator): void {
 }
 
 function tabTargetIndex(key: string, current: number, length: number): number | null {
-  if (key === 'ArrowRight') return (current + 1) % length;
-  if (key === 'ArrowLeft') return (current - 1 + length) % length;
+  if (key === 'ArrowRight' || key === 'ArrowDown') return (current + 1) % length;
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return (current - 1 + length) % length;
   if (key === 'Home') return 0;
   if (key === 'End') return length - 1;
   return null;

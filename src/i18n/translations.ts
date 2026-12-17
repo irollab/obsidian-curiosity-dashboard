@@ -43,7 +43,7 @@ export type TranslationKey =
   | 'thisWeek.title' | 'thisWeek.empty'
   | 'thisWeek.statStage' | 'thisWeek.statChecklist' | 'thisWeek.statQueue' | 'thisWeek.pendingItems'
   | 'queue.all' | 'queue.overdue' | 'queue.today' | 'queue.unscheduled' | 'queue.search' | 'queue.cards' | 'queue.list' | 'queue.noMatches' | 'queue.reset'
-  | 'theme.title' | 'theme.cancel' | 'theme.ocean' | 'theme.jade'
+  | 'theme.title' | 'theme.cancel' | 'theme.ocean' | 'theme.jade' | 'theme.paper' | 'studio.home'
   | 'theme.violet' | 'theme.amber' | 'theme.silver' | 'theme.opacity'
   | 'theme.preview' | 'theme.reset' | 'theme.save' | 'theme.error'
   | 'theme.readonly' | 'queue.ring' | 'queue.timeline' | 'queue.prev'
@@ -268,6 +268,8 @@ export const TRANSLATIONS: Record<TranslationKey, Record<Locale, string>> = {
   'theme.cancel': { zh: '取消', en: 'Cancel' },
   'theme.ocean': { zh: '冰蓝', en: 'Ice' },
   'theme.jade': { zh: '翡翠', en: 'Jade' },
+  'theme.paper': { zh: '宣纸', en: 'Paper' },
+  'studio.home': { zh: '创作概览', en: 'Studio overview' },
   'theme.violet': { zh: '紫晶', en: 'Iris' },
   'theme.amber': { zh: '琥珀', en: 'Amber' },
   'theme.silver': { zh: '银灰', en: 'Silver' },

@@ -254,7 +254,7 @@ describe('DashboardRenderer', () => {
 
     findButtonByText(root, task.text)?.click();
     expect(actions.toggleTask).toHaveBeenCalledWith(topic.path, task);
-    findByText(root, '脚本')?.click();
+    findButtonByText(root, '脚本')?.click();
     expect(actions.openPath).toHaveBeenCalledWith(topic.scriptPath);
     const candidate = findAll(
       root,

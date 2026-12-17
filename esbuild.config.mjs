@@ -5,6 +5,7 @@ const production = process.argv[2] === 'production';
 const context = await esbuild.context({
   entryPoints: ['src/main.ts'],
   bundle: true,
+  loader: { '.webp': 'dataurl' },
   external: ['node:*', 'obsidian', 'electron', '@codemirror/*', '@lezer/*'],
   format: 'cjs',
   target: 'es2022',

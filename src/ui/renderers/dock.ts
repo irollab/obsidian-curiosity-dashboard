@@ -103,7 +103,7 @@ function renderDockItem(parent: HTMLElement, item: DockItem, t: Translator): voi
     },
   });
   button.disabled = disabled;
-  if (disabled && item.reason !== undefined) button.setAttr('title', item.reason);
+  button.setAttr('title', item.reason ?? item.label);
   const icon = button.createSpan({ cls: 'curiosity-dock-icon', attr: { 'aria-hidden': 'true' } });
   setIcon(icon, item.icon);
   button.createSpan({ cls: 'curiosity-dock-label', text: item.label });

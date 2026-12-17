@@ -18,6 +18,21 @@ export function renderThisWeek(
   renderWindowTitlebar(section, t.t('thisWeek.title'));
 
   const topics = model.thisWeek;
+  const today = new Date();
+  const offset = (today.getDay() + 6) % 7;
+  const week = section.createDiv({ cls: 'studio-week' });
+  const weekday = new Intl.DateTimeFormat(t.locale, { weekday: 'narrow' });
+  for (let i = 0; i < 7; i++) {
+    const day = new Date(today);
+    day.setDate(today.getDate() - offset + i);
+    const iso = [day.getFullYear(), day.getMonth() + 1, day.getDate()]
+      .map(n => String(n).padStart(2, '0')).join('-');
+    const cell = week.createEl('time', { attr: { datetime: iso } });
+    if (i === offset) cell.setAttr('aria-current', 'date');
+    if (topics.some(topic => topic.dueDate === iso)) cell.addClass('has-deadline');
+    cell.createSpan({ text: weekday.format(day) });
+    cell.createEl('strong', { text: String(day.getDate()) });
+  }
   if (topics.length === 0) {
     section.createEl('p', { text: t.t('thisWeek.empty') });
     renderProgressSummary(section, model, t);

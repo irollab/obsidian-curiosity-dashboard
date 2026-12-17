@@ -1,7 +1,9 @@
+import { setIcon } from 'obsidian';
+import ridge from '../../../assets/ridge.webp';
 import type { DashboardModel } from '@/domain/models';
 import type { Translator } from '@/i18n/translator';
 
-import type { DashboardHandlers } from '../dashboard-renderer';
+import type { DashboardHandlers, DashboardTab } from '../dashboard-renderer';
 import { renderAppearance } from './appearance';
 import { bindGuardedAction } from '../guarded-action';
 import { enableOverflowMarquee } from '../overflow-marquee';
@@ -11,38 +13,45 @@ export function renderHero(
   model: DashboardModel,
   handlers: DashboardHandlers,
   t: Translator,
+  activeTab: DashboardTab = 'overview',
 ): void {
   if (model.backgroundUrl !== null) {
-    // 设在共同父节点（shell）上，让 hero 与 content 都能继承该背景图变量，
-    // 内容区面板的水玻璃 backdrop-filter 才有图可模糊。
     parent.style.setProperty('--curiosity-background', cssBackgroundUrl(model.backgroundUrl));
   }
-  // 自定义 logo 覆盖内置资产（默认走 CSS 里 assets/IROLLAB_light.svg 兜底）。
+  // Vault 图片优先，内置山景和图标离线可用。
   if (model.logoUrl !== null) {
     parent.style.setProperty('--curiosity-logo', cssBackgroundUrl(model.logoUrl));
   }
 
-  // 常驻顶栏：作为 shell 的 sticky 子节点（hero 之前），整页滚动都可见。
+  parent.style.setProperty('--studio-art', cssBackgroundUrl(ridge));
   const menu = parent.createDiv({
     cls: 'curiosity-menu-bar',
     attr: { 'aria-label': t.t('hero.menuAria') },
   });
-  const brandGroup = menu.createDiv({ cls: 'curiosity-menu-left' });
-  brandGroup.createSpan({ cls: 'curiosity-menu-logo', attr: { 'aria-hidden': 'true' } });
-  brandGroup.createSpan({ cls: 'curiosity-menu-brand', text: t.t('hero.brand') });
-  menu.createSpan({ cls: 'curiosity-menu-context', text: t.t('hero.context') });
-
+  menu.createEl('h1', {
+    text: activeTab === 'overview' ? t.t('studio.home') : t.t(`tab.${activeTab}`),
+  });
+  const date = menu.createSpan({
+    cls: 'studio-date',
+    text: new Intl.DateTimeFormat(t.locale, { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date()),
+  });
+  setIcon(date.createSpan(), 'calendar-days');
+  const idea = actionButton(
+    menu,
+    t.t('idea.captureHeading'),
+    () => void handlers.captureIdea(),
+    'curiosity-hero-idea curiosity-write-action',
+  );
+  if (model.mobileReadOnly) {
+    idea.disabled = true;
+    idea.setAttr('title', t.t('common.mobileReadonlyMode'));
+  }
+  setIcon(idea.createSpan(), 'plus');
   if (handlers.theme) renderAppearance(parent, menu, handlers.theme, t);
 
   const hero = parent.createEl('header', { cls: 'curiosity-hero' });
   const body = hero.createDiv({ cls: 'curiosity-hero-body' });
-  // 标题逐字拆分：每个字一个 span，配合 CSS stagger 动画实现 Blur Text 浮现；
-  // h1.textContent 仍聚合为完整标题，无障碍与文本检索不受影响。
-  const title = body.createEl('h1', { cls: 'curiosity-hero-title' });
-  Array.from(t.t('hero.title')).forEach((character, index) => {
-    const char = title.createSpan({ cls: 'curiosity-hero-title-char', text: character });
-    char.style.setProperty('--curiosity-char-index', String(index));
-  });
+  body.createSpan({ cls: 'studio-motto', text: t.t('hero.title') });
 
   if (model.focus.kind === 'none') {
     body.createEl('p', { cls: 'curiosity-hero-message', text: t.t('hero.noFocus') });
@@ -83,16 +92,6 @@ export function renderHero(
   factCard(facts, t.t('hero.nextActionLabel'), nextAction ?? t.t('hero.nextActionUnset'), 'is-next');
 
   const actions = body.createDiv({ cls: 'curiosity-hero-actions' });
-  const idea = actionButton(
-    actions,
-    t.t('idea.captureHeading'),
-    () => void handlers.captureIdea(),
-    'curiosity-hero-idea curiosity-write-action',
-  );
-  if (model.mobileReadOnly) {
-    idea.disabled = true;
-    idea.setAttr('title', t.t('common.mobileReadonlyMode'));
-  }
   const scriptPath = topic.scriptPath;
   if (scriptPath !== null) {
     actionButton(

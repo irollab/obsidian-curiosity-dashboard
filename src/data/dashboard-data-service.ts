@@ -75,9 +75,11 @@ export class DashboardDataService {
         : parseChecklistSection(await vault.read(focusTopic.path));
     const review = await reviewService.load(focusTopic?.reviewPath ?? null);
     const backgroundUrl =
-      settings.backgroundPath.length === 0 ? null : vault.resourceUrl(settings.backgroundPath);
+      !settings.backgroundPath || (settings.backgroundPath === 'assets/default-background.png' && !vault.exists(settings.backgroundPath))
+        ? null : vault.resourceUrl(settings.backgroundPath);
     const logoUrl =
-      settings.logoPath.length === 0 ? null : vault.resourceUrl(settings.logoPath);
+      !settings.logoPath || (settings.logoPath === 'assets/IROLLAB_light.svg' && !vault.exists(settings.logoPath))
+        ? null : vault.resourceUrl(settings.logoPath);
     const promptRepo = await PromptTemplateRepository.load(vault, settings.promptDir);
     const ideaPath = ideaInboxPath(settings.topicInboxDir);
     const ideas = vault.exists(ideaPath) ? parseIdeaInbox(await vault.read(ideaPath)) : [];

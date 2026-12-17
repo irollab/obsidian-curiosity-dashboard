@@ -172,6 +172,21 @@ describe('dashboard secondary modules', () => {
     expect(findByText(week, '2 项')).toBeDefined();
   });
 
+  it('handles a week across New Year using local calendar dates', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2027, 0, 1, 0, 15));
+      const { root } = render(model({ thisWeek: [{ ...topic, dueDate: '2027-01-03' }] }));
+      const days = findAll(root, el => el.tag === 'time');
+      expect(days).toHaveLength(7);
+      expect(days[0]?.getAttr('datetime')).toBe('2026-12-28');
+      expect(days[4]?.getAttr('aria-current')).toBe('date');
+      expect(days[6]?.classList.has('has-deadline')).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('combines local deadline filters and search, opens a match and clears empty results', () => {
     const root = new FakeElement();
     const open = vi.fn(async () => undefined);
@@ -482,8 +497,7 @@ describe('dashboard secondary modules', () => {
     const labels = ['灵感', '作品', '任务', '脚本', '数据', '复盘', '设置'];
 
     expect(findAll(dock, (element) => element.getAttr('data-icon') !== null)).toHaveLength(7);
-    // dock 7 个图标 + 底部 footer 邮箱/GitHub 2 个图标 = 9 次
-    expect(vi.mocked(setIcon)).toHaveBeenCalledTimes(9);
+    expect(vi.mocked(setIcon).mock.calls.map(call => call[1])).toContain('layout-dashboard');
     for (const label of labels) {
       const button = findByText(dock, label)?.parent;
       expect(button?.tag).toBe('button');

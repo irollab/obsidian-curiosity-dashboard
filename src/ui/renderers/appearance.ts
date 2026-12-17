@@ -63,12 +63,13 @@ export function renderAppearance(
 
   function preview(value: Appearance): void {
     draft = value;
+    shell.setAttr('data-palette', value.palette);
     const palette = PALETTES[value.palette];
     shell.style.setProperty('--curiosity-cyan', palette.accent);
     shell.style.setProperty('--curiosity-blue', palette.primary);
     shell.style.setProperty('--curiosity-bg', palette.background);
     shell.style.setProperty('--curiosity-glass-opacity', String(value.opacity / 100));
-    shell.style.setProperty('--curiosity-glass-card-bg', `rgba(24, 27, 40, ${value.opacity / 100})`);
+    shell.style.setProperty('--curiosity-glass-card-bg', `rgba(${value.palette === 'paper' ? '255, 255, 255' : '24, 27, 40'}, ${value.opacity / 100})`);
     const moving = value.speed > 0 && value.strength > 0;
     shell.setAttr('data-flow', moving ? (value.followPointer ? 'pointer' : 'auto') : 'off');
     shell.style.setProperty('--flow-duration', `${32 - value.speed * 0.26}s`);
