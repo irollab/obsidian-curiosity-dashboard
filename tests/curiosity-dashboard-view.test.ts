@@ -449,6 +449,30 @@ describe('CuriosityDashboardView', () => {
     expect(view.contentEl.children).toHaveLength(0);
   });
 
+  it('rolls a failed theme save back and allows a retry without refreshing the queue', async () => {
+    const load = vi.fn(async () => model);
+    const { plugin, saveSettings, view } = makeHarness(load);
+    await view.refresh();
+    saveSettings.mockRejectedValueOnce(new Error('disk full'));
+    findByText(view.contentEl, '外观')?.click();
+    findByText(view.contentEl, '翡翠')?.click();
+    findByText(view.contentEl, '保存主题')?.click();
+    await vi.waitFor(() => expect(findByText(view.contentEl, '保存失败，请重试')).toBeDefined());
+    expect(plugin.settings.appearance).toBeUndefined();
+    findByText(view.contentEl, '保存主题')?.click();
+    await vi.waitFor(() => expect(saveSettings).toHaveBeenCalledTimes(2));
+    expect(plugin.settings.appearance).toEqual({ palette: 'jade', opacity: 42 });
+    expect(load).toHaveBeenCalledOnce();
+  });
+
+  it('does not expose theme persistence on mobile', async () => {
+    const { view } = makeHarness(async () => ({ ...model, mobileReadOnly: true }));
+    await view.refresh();
+    findByText(view.contentEl, '外观')?.click();
+    expect(findByText(view.contentEl, '移动端仅预览')).toBeDefined();
+    expect(findByText(view.contentEl, '保存主题')).toBeUndefined();
+  });
+
   it('persists a selected tab and refreshes the rendered model', async () => {
     const load = vi.fn(async () => model);
     const { plugin, saveSettings, view } = makeHarness(load);

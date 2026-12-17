@@ -6,6 +6,7 @@ import type { Stage } from '@/domain/stages';
 import type { WorkflowAction, WorkflowGroup } from '@/domain/workflow';
 import type { Translator } from '@/i18n/translator';
 
+import type { ThemeControls } from './renderers/appearance';
 import { renderHero } from './renderers/hero';
 import { renderMissionControl } from './renderers/mission-control';
 import { renderThisWeek } from './renderers/this-week';
@@ -21,6 +22,7 @@ export type DashboardTab = 'overview' | 'tasks' | 'workflow' | 'promote' | 'disc
 export type AssociationField = 'script_path' | 'asset_path' | 'review_path';
 
 export interface DashboardHandlers {
+  theme?: ThemeControls;
   openPath(path: string): Promise<void>;
   toggleTask(path: string, task: ChecklistTask): Promise<void>;
   confirmAdvance(path: string, stage: Stage): Promise<void>;

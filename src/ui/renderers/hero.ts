@@ -2,6 +2,7 @@ import type { DashboardModel } from '@/domain/models';
 import type { Translator } from '@/i18n/translator';
 
 import type { DashboardHandlers } from '../dashboard-renderer';
+import { renderAppearance } from './appearance';
 import { bindGuardedAction } from '../guarded-action';
 import { enableOverflowMarquee } from '../overflow-marquee';
 
@@ -30,6 +31,8 @@ export function renderHero(
   brandGroup.createSpan({ cls: 'curiosity-menu-logo', attr: { 'aria-hidden': 'true' } });
   brandGroup.createSpan({ cls: 'curiosity-menu-brand', text: t.t('hero.brand') });
   menu.createSpan({ cls: 'curiosity-menu-context', text: t.t('hero.context') });
+
+  if (handlers.theme) renderAppearance(parent, menu, handlers.theme, t);
 
   const hero = parent.createEl('header', { cls: 'curiosity-hero' });
   const body = hero.createDiv({ cls: 'curiosity-hero-body' });

@@ -111,12 +111,12 @@ export default class CuriosityDashboardPlugin extends Plugin {
     this.app.workspace.detachLeavesOfType(DASHBOARD_VIEW_TYPE);
   }
 
-  async saveSettings(): Promise<void> {
+  async saveSettings(refresh = true): Promise<void> {
     const snapshot: DashboardSettings = { ...this.settings };
     const operation = this.saveQueue.then(() => this.saveData(snapshot));
     this.saveQueue = operation.catch(() => undefined);
     await operation;
-    this.scheduleRefresh();
+    if (refresh) this.scheduleRefresh();
   }
 
   dataService(): DashboardDataService {

@@ -1,5 +1,6 @@
 import { ItemView, Notice, Platform, TFile, TFolder, type WorkspaceLeaf } from 'obsidian';
 
+import { DEFAULT_APPEARANCE, type Appearance } from '@/domain/appearance';
 import type { ChecklistTask, DashboardModel, TopicRecord } from '@/domain/models';
 import type { WorkflowAction } from '@/domain/workflow';
 import type { Hotspot, AudienceSignal, HotspotSourceResult } from '@/domain/discovery';
@@ -119,6 +120,10 @@ export class CuriosityDashboardView extends ItemView {
     this.prepareContent('curiosity-dashboard--ready');
     this.lastModel = model;
     const activeButton = this.renderer.render(this.contentEl, model, {
+      theme: {
+        current: this.plugin.settings.appearance ?? DEFAULT_APPEARANCE,
+        ...(model.mobileReadOnly ? {} : { save: (value: Appearance) => this.saveAppearance(value) }),
+      },
       openPath: (path) => this.openPath(path),
       toggleTask: (path, task) => this.toggleTask(path, task),
       confirmAdvance: (path, stage) => this.confirmAdvance(path, stage),
@@ -148,6 +153,22 @@ export class CuriosityDashboardView extends ItemView {
     this.plugin.updateObservedDataPaths(observedReviewPaths(model));
     if (focusActiveTab) activeButton.focus();
     if (this.activeTab === 'discover') this.maybeAutoRefreshHotspots(model);
+  }
+
+  private async saveAppearance(value: Appearance): Promise<void> {
+    const settings = this.plugin.settings;
+    const previous = settings.appearance;
+    settings.appearance = value;
+    try {
+      // The live preview already updated the shell. Keep the current queue selection.
+      await this.plugin.saveSettings(false);
+    } catch (error) {
+      if (settings.appearance === value) {
+        if (previous) settings.appearance = previous;
+        else delete settings.appearance;
+      }
+      throw error;
+    }
   }
 
   private async openPath(path: string): Promise<void> {

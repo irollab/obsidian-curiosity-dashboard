@@ -1,5 +1,6 @@
 import { type App, Notice, PluginSettingTab, Setting } from 'obsidian';
 
+import { parseAppearance, type Appearance } from '@/domain/appearance';
 import type { LanguageSetting } from '@/i18n/locale';
 
 import type { TranslationKey } from '@/i18n/translations';
@@ -11,6 +12,7 @@ import type { HotspotCache } from '@/data/hotspot-fetch-service';
 import type CuriosityDashboardPlugin from './main';
 
 export interface DashboardSettings {
+  appearance?: Appearance;
   topicDir: string;
   topicInboxDir: string;
   scriptDir: string;
@@ -67,6 +69,7 @@ const DEFAULT_TABS: ReadonlySet<string> = new Set(['overview', 'tasks', 'workflo
 export function parseSettings(raw: unknown): DashboardSettings {
   const values = isRecord(raw) ? raw : {};
   return {
+    ...(values.appearance === undefined ? {} : { appearance: parseAppearance(values.appearance) }),
     topicDir: nonEmptyStringOr(values.topicDir, DEFAULT_SETTINGS.topicDir),
     topicInboxDir: nonEmptyStringOr(values.topicInboxDir, DEFAULT_SETTINGS.topicInboxDir),
     scriptDir: nonEmptyStringOr(values.scriptDir, DEFAULT_SETTINGS.scriptDir),

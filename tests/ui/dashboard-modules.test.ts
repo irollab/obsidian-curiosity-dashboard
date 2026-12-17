@@ -198,6 +198,41 @@ describe('dashboard secondary modules', () => {
     expect(findByText(root, 'Topic 4')).toBeDefined();
   });
 
+  it('wraps the ring and opens only the centered work', () => {
+    const { root, actions } = render(model({ queue: [topicAt(0), topicAt(1), topicAt(2)] }));
+    const queue = section(root, '制作队列');
+    findByText(queue, '3D 环形')?.click();
+    findByText(queue, '上一部')?.click();
+    expect(findByText(queue, '3 / 3')).toBeDefined();
+    findByText(queue, 'Topic 2')?.parent?.click();
+    expect(actions.openPath).not.toHaveBeenCalled();
+    findByText(queue, 'Topic 2')?.parent?.click();
+    expect(actions.openPath).toHaveBeenCalledWith(topicAt(1).path);
+    findAll(queue, el => el.classList.has('curiosity-orbit'))[0]?.keydown('ArrowLeft');
+    expect(findByText(queue, '1 / 3')).toBeDefined();
+    findAll(queue, el => el.tag === 'input')[0]?.input('topic 1');
+    expect(findByText(queue, '下一部')?.disabled).toBe(true);
+    expect(findByText(queue, '1 / 1')).toBeDefined();
+  });
+
+  it('sorts deadlines before pagination and labels missing or invalid dates', () => {
+    const rows = Array.from({ length: 9 }, (_, i) => ({
+      ...topicAt(i), dueDate: i < 7 ? `2026-06-${20 - i}` : null,
+    }));
+    const { root, actions } = render(model({ queue: [...rows, { ...topicAt(9), dueDate: 'bad' }] }));
+    const queue = section(root, '制作队列');
+    findByText(queue, '时间轴')?.click();
+    expect(findByText(queue, '2026-06-14')).toBeDefined();
+    expect(findByText(queue, '2026-06-20')).toBeUndefined();
+    expect(findAll(queue, el => el.getAttr('aria-current') === 'step')).toHaveLength(6);
+    findByText(queue, '#46 · Topic 7')?.click();
+    expect(actions.openPath).toHaveBeenCalledWith(topicAt(6).path);
+    findByText(queue, '下一页')?.click();
+    expect(findByText(queue, '2026-06-20')).toBeDefined();
+    expect(findByText(queue, '日期无效')).toBeDefined();
+    expect(findAll(queue, el => el.text === '待排期' && el.tag === 'strong')).toHaveLength(2);
+  });
+
   it('limits the week and pages through every queued topic', () => {
     const { root } = render(model({
       queue: Array.from({ length: 9 }, (_, index) => topicAt(index)),

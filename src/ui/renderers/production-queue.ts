@@ -2,6 +2,7 @@ import { parseLocalDate } from '@/data/topic-repository';
 import type { TopicRecord } from '@/domain/models';
 import type { Translator } from '@/i18n/translator';
 
+import { renderRing, renderTimeline, type QueueRow } from './queue-views';
 import { renderPager } from './pager';
 import { renderWindowTitlebar } from './window-frame';
 
@@ -26,13 +27,13 @@ export function renderProductionQueue(
   }
 
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const rows = topics.map(topic => {
+  const rows: QueueRow[] = topics.map(topic => {
     const due = parseLocalDate(topic.dueDate ?? '')?.getTime();
     const status = due === undefined ? 'unscheduled'
       : due < today ? 'overdue' : due === today ? 'today' : 'upcoming';
     const stage = topic.stage === null ? t.t('common.unset') : t.stageLabel(topic.stage);
     const keywords = [topic.title, topic.issue, stage].join(' ').toLowerCase();
-    return { topic, status, stage, keywords };
+    return { topic, due, status, stage, keywords };
   });
   let selected: Filter = 'all';
   const stats = section.createDiv({ cls: 'curiosity-queue-stats' });
@@ -42,6 +43,7 @@ export function renderProductionQueue(
     button.createSpan({ text: t.t(`queue.${key}`) });
     button.createEl('strong', { text: String(count) });
     button.addEventListener('click', () => {
+      position = 0;
       selected = key;
       update();
     });
@@ -54,14 +56,22 @@ export function renderProductionQueue(
     type: 'search', attr: { placeholder: label, 'aria-label': label },
   });
   search.value = '';
-  search.addEventListener('input', () => update());
+  search.addEventListener('input', () => { position = 0; update(); });
   const modes = tools.createDiv({ cls: 'curiosity-queue-modes' });
-  const buttons = (['cards', 'list'] as const).map(mode => {
+  const views = ['cards', 'list', 'ring', 'timeline'] as const;
+  let view: typeof views[number] = 'cards';
+  let position = 0;
+  const buttons = views.map(mode => {
     const button = modes.createEl('button', {
       type: 'button', text: t.t(`queue.${mode}`), attr: { 'aria-pressed': String(mode === 'cards') },
     });
     button.addEventListener('click', () => {
+      if (view === mode) return;
+      if (mode === 'timeline' || view === 'timeline') position = 0;
+      view = mode;
       grid.setAttr('data-view', mode);
+      grid.setAttr('aria-live', mode === 'ring' ? 'off' : 'polite');
+      update(Math.floor(position / PAGE_SIZE));
       for (const item of buttons) item.setAttr('aria-pressed', String(item === button));
     });
     return button;
@@ -76,6 +86,16 @@ export function renderProductionQueue(
     const matches = rows.filter(row =>
       (selected === 'all' || row.status === selected) && row.keywords.includes(query));
     grid.empty();
+    if (matches.length && view === 'ring') {
+      pager.empty();
+      const start = position < matches.length ? position : 0;
+      renderRing(grid, matches, openPath, t, start, index => { position = index; });
+      return;
+    }
+    position = page * PAGE_SIZE;
+    if (view === 'timeline') {
+      matches.sort((a, b) => (a.due ?? Infinity) - (b.due ?? Infinity));
+    }
     if (!matches.length) {
       const empty = grid.createDiv({ cls: 'curiosity-queue-empty' });
       empty.createSpan({ text: t.t('queue.noMatches') });
@@ -87,7 +107,9 @@ export function renderProductionQueue(
         search.focus();
       });
     }
-    for (const { topic, status, stage } of matches.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)) {
+    const visible = matches.slice(position, position + PAGE_SIZE);
+    if (matches.length && view === 'timeline') renderTimeline(grid, visible, openPath, t);
+    else for (const { topic, status, stage } of visible) {
       const card = grid.createEl('article', {
         cls: 'curiosity-window curiosity-queue-card', attr: { 'data-status': status },
       });

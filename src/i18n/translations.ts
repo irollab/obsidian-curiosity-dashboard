@@ -43,6 +43,12 @@ export type TranslationKey =
   | 'thisWeek.title' | 'thisWeek.empty'
   | 'thisWeek.statStage' | 'thisWeek.statChecklist' | 'thisWeek.statQueue' | 'thisWeek.pendingItems'
   | 'queue.all' | 'queue.overdue' | 'queue.today' | 'queue.unscheduled' | 'queue.search' | 'queue.cards' | 'queue.list' | 'queue.noMatches' | 'queue.reset'
+  | 'theme.title' | 'theme.cancel' | 'theme.ocean' | 'theme.jade'
+  | 'theme.violet' | 'theme.amber' | 'theme.silver' | 'theme.opacity'
+  | 'theme.preview' | 'theme.reset' | 'theme.save' | 'theme.error'
+  | 'theme.readonly' | 'queue.ring' | 'queue.timeline' | 'queue.prev'
+  | 'queue.next' | 'queue.open' | 'queue.hint' | 'queue.schedule'
+  | 'queue.invalid'
   | 'queue.title' | 'queue.empty'
   | 'pulse.title' | 'pulse.empty' | 'pulse.sourceButton' | 'pulse.sourceButtonAria'
   | 'pulse.noSource' | 'pulse.commentsTitle' | 'pulse.commentsEmpty' | 'pulse.tableCaption'
@@ -246,6 +252,27 @@ export const TRANSLATIONS: Record<TranslationKey, Record<Locale, string>> = {
   'queue.list': { zh: '列表', en: 'List' },
   'queue.noMatches': { zh: '没有匹配的作品', en: 'No matching works' },
   'queue.reset': { zh: '清除筛选', en: 'Clear filters' },
+  'theme.title': { zh: '外观', en: 'Appearance' },
+  'theme.cancel': { zh: '取消', en: 'Cancel' },
+  'theme.ocean': { zh: '冰蓝', en: 'Ice' },
+  'theme.jade': { zh: '翡翠', en: 'Jade' },
+  'theme.violet': { zh: '紫晶', en: 'Iris' },
+  'theme.amber': { zh: '琥珀', en: 'Amber' },
+  'theme.silver': { zh: '银灰', en: 'Silver' },
+  'theme.opacity': { zh: '玻璃不透明度', en: 'Glass opacity' },
+  'theme.preview': { zh: '实时预览', en: 'Live preview' },
+  'theme.reset': { zh: '恢复默认', en: 'Reset' },
+  'theme.save': { zh: '保存主题', en: 'Save theme' },
+  'theme.error': { zh: '保存失败，请重试', en: 'Could not save. Try again.' },
+  'theme.readonly': { zh: '移动端仅预览', en: 'Preview only on mobile' },
+  'queue.ring': { zh: '3D 环形', en: '3D ring' },
+  'queue.timeline': { zh: '时间轴', en: 'Timeline' },
+  'queue.prev': { zh: '上一部', en: 'Previous' },
+  'queue.next': { zh: '下一部', en: 'Next' },
+  'queue.open': { zh: '打开作品', en: 'Open work' },
+  'queue.hint': { zh: '拖动或按左右键切换，点击中间卡片打开', en: 'Drag or use arrow keys. Select the center card to open.' },
+  'queue.schedule': { zh: '按截止日期排列 · 高亮当前阶段', en: 'Ordered by deadline · Current stage highlighted' },
+  'queue.invalid': { zh: '日期无效', en: 'Invalid date' },
   'queue.title': { zh: '制作队列', en: 'Production Queue' },
   'queue.empty': { zh: '暂无后续制作队列。', en: 'No upcoming production queue.' },
   'pulse.title': { zh: '渠道脉搏', en: 'Channel Pulse' },
