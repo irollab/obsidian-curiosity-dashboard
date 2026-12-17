@@ -4,7 +4,7 @@ import type { Translator } from '@/i18n/translator';
 
 import type { DashboardHandlers } from '../dashboard-renderer';
 import { renderPager } from './pager';
-import { renderWindowTitlebar } from './window-frame';
+import { renderBrief } from './window-frame';
 
 // 热点条目过多时翻页，每页条数。
 const HOTSPOT_PAGE_SIZE = 10;
@@ -17,9 +17,17 @@ export function renderDiscoverDeck(
   hotspotsLoading = false,
 ): void {
   const section = parent.createEl('section', { cls: 'curiosity-section curiosity-discover' });
-  renderWindowTitlebar(section, t.t('discover.title'));
+  const { body, figures } = renderBrief(section, t.t('discover.title'), 2);
+  for (const [label, value] of [
+    [t.t('discover.hotspotsHeading'), model.hotspots.reduce((sum, source) => sum + source.items.length, 0)],
+    [t.t('discover.signalsHeading'), model.audienceSignals.length],
+  ] as const) {
+    const group = figures.createDiv();
+    group.createSpan({ text: label });
+    group.createEl('strong', { text: String(value) });
+  }
 
-  const toolbar = section.createDiv({ cls: 'curiosity-discover-toolbar' });
+  const toolbar = body.createDiv({ cls: 'curiosity-discover-toolbar' });
   const refresh = toolbar.createEl('button', {
     cls: 'curiosity-write-action curiosity-discover-refresh',
     text: hotspotsLoading ? t.t('discover.refreshing') : t.t('discover.refresh'),
@@ -37,7 +45,7 @@ export function renderDiscoverDeck(
 
   const fetchedAt = newestFetchedAt(model.hotspots);
   if (fetchedAt > 0) {
-    section.createEl('p', {
+    body.createEl('p', {
       cls: 'curiosity-discover-stale',
       attr: { role: 'status' },
       text: t.t('discover.staleAt', { time: formatHotspotTime(fetchedAt) }),
@@ -235,8 +243,10 @@ function renderSignalColumn(
   }
 
   const sorted = [...signals].sort((a, b) => b.weight - a.weight);
+  const kinds = [...new Set(sorted.map(item => item.kind))];
+  const filters = col.createDiv({ cls: 'curiosity-discover-filters' });
   const list = col.createDiv({ cls: 'curiosity-discover-list' });
-  for (const item of sorted) {
+  const rows = sorted.map(item => {
     const row = list.createDiv({ cls: 'curiosity-discover-row' });
     const input = row.createEl('input', {
       cls: 'curiosity-discover-check', attr: { type: 'checkbox', 'aria-label': item.text },
@@ -245,7 +255,22 @@ function renderSignalColumn(
     const body = row.createDiv({ cls: 'curiosity-discover-body' });
     body.createSpan({ cls: 'curiosity-discover-text', text: item.text });
     body.createSpan({ cls: 'curiosity-discover-kind', text: `${item.kind} · ${item.source}` });
-  }
+    return { row, kind: item.kind };
+  });
+  // Keep the checkboxes mounted so filtering never discards a selection.
+  let active: AudienceSignal['kind'] | null = null;
+  const chips = [null, ...kinds].map(kind => {
+    const chip = filters.createEl('button', {
+      cls: 'studio-kind', type: 'button', text: kind ?? t.t('discover.filterAll'),
+      attr: { 'aria-pressed': String(kind === null) },
+    });
+    chip.addEventListener('click', () => {
+      active = active === kind ? null : kind;
+      for (const option of chips) option.chip.setAttr('aria-pressed', String(option.kind === active));
+      for (const item of rows) item.row.hidden = active !== null && item.kind !== active;
+    });
+    return { chip, kind };
+  });
 }
 
 function selected<T>(checks: Array<{ item: T; input: HTMLInputElement }>): T[] {

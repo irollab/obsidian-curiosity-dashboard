@@ -711,6 +711,20 @@ describe('workflow deck tab', () => {
 describe('promote tab', () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it('orders all pending topics before paging and retains the order while searching', () => {
+    const pending = Array.from({ length: 13 }, (_, i) => ({ ...topicAt(i), stage: null }));
+    const { root } = render(model({ pickableTopics: pending }), 'promote');
+    const first = () => findAll(root, el => el.classList.has('curiosity-pending-title'))[0]?.textContent;
+    expect(first()).toBe(pending[12]?.title);
+    const order = findAll(root, el => el.classList.has('studio-order'))[0]!;
+    order.click();
+    expect(first()).toBe(pending[0]?.title);
+    findAll(root, el => el.type === 'search')[0]!.input('topic 1');
+    expect(first()).toBe('Topic 1');
+    order.click();
+    expect(first()).toBe('Topic 13');
+  });
+
   it('searches all pending cards before pagination and opens the original without promotion', () => {
     const pending = Array.from({ length: 13 }, (_, i) => ({ ...topicAt(i), stage: null }));
     const { root, actions } = render(model({ pickableTopics: pending }), 'promote');
@@ -830,6 +844,24 @@ describe('discover deck tab', () => {
     expect(copy).not.toBeUndefined();
     copy?.click();
     expect(copied).toBe(true);
+  });
+
+  it('filters feedback by kind and preserves checked signals across filters', () => {
+    const { root } = render(model({ audienceSignals: [
+      { text: 'How?', kind: '问题', source: 'comments', weight: 2 },
+      { text: 'Next', kind: '灵感', source: 'notes', weight: 1 },
+    ] }), 'discover');
+    const column = findAll(root, el => el.classList.has('curiosity-discover-signals'))[0]!;
+    const checks = findAll(column, el => el.classList.has('curiosity-discover-check'));
+    const rows = findAll(column, el => el.classList.has('curiosity-discover-row'));
+    checks[0]!.checked = true;
+    const chip = findAll(column, el => el.classList.has('studio-kind') && el.textContent === '灵感')[0]!;
+    chip.click();
+    expect(rows.map(row => row.hidden)).toEqual([true, false]);
+    expect(chip.getAttr('aria-pressed')).toBe('true');
+    chip.click();
+    expect(rows.map(row => row.hidden)).toEqual([false, false]);
+    expect(checks[0]?.checked).toBe(true);
   });
 
   it('无热点时渲染空态与刷新按钮', () => {

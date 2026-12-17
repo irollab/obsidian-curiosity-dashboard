@@ -1,6 +1,15 @@
 import type { DashboardModel } from '@/domain/models';
 import type { Translator } from '@/i18n/translator';
 
+export function renderBrief(section: HTMLElement, title: string, tone: 0 | 1 | 2) {
+  const brief = section.createDiv({ cls: 'studio-brief' });
+  brief.dataset.tone = String(tone);
+  const body = brief.createDiv({ cls: 'studio-brief-body' });
+  body.createEl('h2', { cls: 'studio-brief-title', text: title });
+  const figures = brief.createDiv({ cls: 'studio-figures' });
+  return { body, figures };
+}
+
 export function renderWindowTitlebar(
   parent: HTMLElement,
   title: string,

@@ -4,7 +4,7 @@ import type { Translator } from '@/i18n/translator';
 import type { DashboardHandlers } from '../dashboard-renderer';
 import { bindGuardedAction } from '../guarded-action';
 import { renderPager } from './pager';
-import { renderWindowTitlebar } from './window-frame';
+import { renderBrief } from './window-frame';
 
 // 待评估卡过多时翻页，每页条数。
 const PROMOTE_PAGE_SIZE = 10;
@@ -18,12 +18,13 @@ export function renderPromoteDeck(
   t: Translator,
 ): void {
   const section = parent.createEl('section', { cls: 'curiosity-section curiosity-promote' });
-  renderWindowTitlebar(section, t.t('studio.pending'));
+  const { body, figures } = renderBrief(section, t.t('studio.pending'), 1);
 
   const pending = model.pickableTopics
     .filter((topic) => topic.stage === null)
     .sort((left, right) => right.issue - left.issue);
 
+  const total = figures.createEl('strong', { attr: { role: 'status' }, text: String(pending.length) });
   if (pending.length === 0) {
     section.createEl('p', { cls: 'curiosity-promote-empty', attr: { role: 'status' }, text: t.t('promote.empty') });
     return;
@@ -35,10 +36,9 @@ export function renderPromoteDeck(
     type: 'search', attr: { placeholder: label, 'aria-label': label },
   });
   search.value = '';
-  const count = tools.createSpan({
-    cls: 'curiosity-promote-hint', attr: { 'aria-live': 'polite' },
-  });
-  if (!model.mobileReadOnly) section.createEl('p', { cls: 'studio-help', text: t.t('studio.promoteHint') });
+  const order = tools.createEl('button', { cls: 'studio-order', type: 'button' });
+  let ascending = false;
+  if (!model.mobileReadOnly) body.createEl('p', { cls: 'studio-help', text: t.t('studio.promoteHint') });
   const list = section.createEl('ul', { cls: 'curiosity-pending-list' });
   const pager = section.createDiv({ cls: 'curiosity-discover-pager curiosity-promote-pager' });
 
@@ -46,8 +46,12 @@ export function renderPromoteDeck(
   const renderPage = (): void => {
     const query = search.value.trim().toLowerCase();
     const matches = pending.filter(topic => !query || `#${topic.issue} ${topic.title}`.toLowerCase().includes(query));
-    count.empty();
-    count.createSpan({ text: t.t('discover.pendingTitle', { count: matches.length }) });
+    if (ascending) matches.reverse();
+    order.empty();
+    order.createSpan({ text: t.t(ascending ? 'studio.ascending' : 'studio.descending') });
+    total.empty();
+    total.createSpan({ text: String(matches.length) });
+    total.setAttr('aria-label', t.t('discover.pendingTitle', { count: matches.length }));
     const totalPages = Math.max(1, Math.ceil(matches.length / PROMOTE_PAGE_SIZE));
     if (page >= totalPages) page = totalPages - 1;
     list.empty();
@@ -61,6 +65,11 @@ export function renderPromoteDeck(
       renderPage();
     });
   };
+  order.addEventListener('click', () => {
+    ascending = !ascending;
+    page = 0;
+    renderPage();
+  });
   search.addEventListener('input', () => { page = 0; renderPage(); });
   renderPage();
 }

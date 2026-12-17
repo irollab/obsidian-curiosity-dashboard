@@ -110,7 +110,7 @@ export type TranslationKey =
   | 'studio.data'
   | 'studio.templates'
   | 'studio.preview'
-  | 'studio.pending'
+  | 'studio.pending' | 'studio.descending' | 'studio.ascending'
   | 'studio.promoteHint'
   | 'studio.find'
   | 'studio.selected'
@@ -488,7 +488,7 @@ export const TRANSLATIONS: Record<TranslationKey, Record<Locale, string>> = {
   'error.openOnStartupFailed': {
     zh: '无法在启动时打开 Curiosity Dashboard', en: 'Unable to open Curiosity Dashboard on startup',
   },
-  'discover.title': { zh: '灵感发现', en: 'Idea Discovery' },
+  'discover.title': { zh: '选题素材', en: 'Topic sources' },
   'discover.refresh': { zh: '刷新热点', en: 'Refresh hotspots' },
   'discover.refreshing': { zh: '抓取中…', en: 'Fetching…' },
   'discover.archive': { zh: '归档本次热点', en: 'Archive hotspots' },
@@ -531,6 +531,8 @@ export const TRANSLATIONS: Record<TranslationKey, Record<Locale, string>> = {
   'studio.data': { zh: '发布复盘', en: 'Performance' },
   'studio.templates': { zh: '提示词库', en: 'Prompt library' },
   'studio.preview': { zh: '预览模板', en: 'Preview template' },
+  'studio.descending': { zh: '期数从高到低', en: 'Highest issue first' },
+  'studio.ascending': { zh: '期数从低到高', en: 'Lowest issue first' },
   'studio.pending': { zh: '待评估选题', en: 'Pending topics' },
   'studio.promoteHint': { zh: '点击标题查看选题卡。立项后，该选题将成为当前作品。', en: 'Open a title to review it. Promoting a topic makes it the current work.' },
   'studio.find': { zh: '搜索标题或期数', en: 'Search title or issue' },

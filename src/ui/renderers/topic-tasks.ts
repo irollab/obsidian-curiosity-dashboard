@@ -1,3 +1,4 @@
+import { parseLocalDate } from '@/data/topic-repository';
 import { collectTopicTasks } from '@/data/topic-tasks';
 import type { DashboardModel } from '@/domain/models';
 import type { Translator } from '@/i18n/translator';
@@ -5,7 +6,7 @@ import type { Translator } from '@/i18n/translator';
 import type { DashboardHandlers } from '../dashboard-renderer';
 import { bindGuardedAction } from '../guarded-action';
 import { renderPager } from './pager';
-import { renderWindowTitlebar } from './window-frame';
+import { renderBrief } from './window-frame';
 
 const PAGE_SIZE = 8;
 const FILTERS = ['pending', 'done', 'all'] as const;
@@ -21,7 +22,7 @@ export async function renderTopicTasks(
 ): Promise<void> {
   if (!handlers.readTopic || !model.pickableTopics.length) return;
   const section = parent.createEl('section', { cls: 'curiosity-section curiosity-topic-tasks' });
-  renderWindowTitlebar(section, t.t('board.title'));
+  const { body, figures } = renderBrief(section, t.t('board.title'), 0);
   const message = section.createDiv({ attr: { role: 'status' } });
   message.createSpan({ text: t.t('board.loading') });
   const { rows, skipped } = await collectTopicTasks(
@@ -47,10 +48,12 @@ export async function renderTopicTasks(
   const filters = tools.createDiv({ cls: 'curiosity-queue-modes' });
   const done = rows.filter(row => row.task.checked).length;
   const counts = { done, pending: rows.length - done, all: rows.length };
-  const progress = tools.createSpan({ cls: 'studio-progress',
+  body.createSpan({ cls: 'studio-progress',
     text: t.t('studio.progress', { done, total: rows.length }),
   });
-  progress.style.setProperty('--done', `${100 * done / rows.length}%`);
+  const percent = `${Math.round(100 * done / rows.length)}%`;
+  const ring = figures.createSpan({ cls: 'studio-completion-ring', text: percent, attr: { 'aria-hidden': 'true' } });
+  ring.style.setProperty('--done', percent);
   const buttons = FILTERS.map(filter => {
     const button = filters.createEl('button', {
       type: 'button', text: `${t.t(`board.${filter}`)} ${counts[filter]}`,
@@ -87,6 +90,7 @@ export async function renderTopicTasks(
       list.createEl('p', { text: query ? t.t('board.noMatch') : t.t('board.none') });
     }
     const start = state.page * PAGE_SIZE;
+    const today = new Date().setHours(0, 0, 0, 0);
     for (const { topic, task } of matches.slice(start, start + PAGE_SIZE)) {
       const row = list.createDiv({ cls: 'curiosity-board-row' });
       const toggle = row.createEl('button', {
@@ -102,7 +106,13 @@ export async function renderTopicTasks(
         attr: { title: topic.path },
       });
       source.addEventListener('click', () => void handlers.openPath(topic.path + '#本期执行清单'));
-      row.createSpan({ text: topic.dueDate ?? t.t('queue.unscheduled') });
+      const deadline = row.createSpan({ text: topic.dueDate ?? t.t('queue.unscheduled') });
+      const due = parseLocalDate(topic.dueDate ?? '')?.getTime();
+      if (!task.checked && due !== undefined && due <= today) {
+        deadline.createSpan({
+          cls: 'studio-due', text: t.t(due === today ? 'queue.today' : 'queue.overdue'),
+        });
+      }
     }
     renderPager(pager, state.page, pages, matches.length, t, update);
   }

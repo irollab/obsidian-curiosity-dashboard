@@ -383,7 +383,7 @@ const targets = [
   '.curiosity-queue-grid[data-view="cards"] .curiosity-queue-card',
   '.curiosity-orbit-card', '.curiosity-schedule', '.curiosity-week-stat',
   '.curiosity-metric-tile', '.curiosity-project-card', '.curiosity-workflow-card',
-  '.curiosity-mission-grid', '.curiosity-theme-sample',
+  '.studio-brief', '.curiosity-mission-grid', '.curiosity-theme-sample',
 ].join(',');
 
 const accents = {
@@ -463,7 +463,8 @@ export function mountFluidGlass(shell) {
     }
     let next = 0;
     shell.querySelectorAll(targets).forEach(node => {
-      const index = node.matches('.curiosity-theme-sample') ? 0 : next++;
+      const index = node.matches('.curiosity-theme-sample') ? 0
+        : node.matches('.studio-brief') ? Number(node.dataset.tone) : next++;
       const config = configFor(shell, index);
       const existing = cards.get(node);
       if (existing) {
