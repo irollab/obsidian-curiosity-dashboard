@@ -2,9 +2,9 @@
 
 ## 手动安装
 
-1. 下载或在本地构建同一版本的 `main.js`、`manifest.json` 和 `styles.css`。
-2. 在目标 Vault 中创建 `.obsidian/plugins/curiosity-dashboard/`。
-3. 把且仅把上述三个文件放入该目录。
+1. 下载 [v0.1.7 插件包](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.7/curiosity-dashboard-0.1.7.zip)，解压得到 `curiosity-dashboard`。
+2. 把整个文件夹放入目标笔记库的 `.obsidian/plugins/`。
+3. 检查 `curiosity-dashboard/` 下直接包含 `main.js`、`manifest.json`、`styles.css` 和 `fonts/`，避免重复嵌套。
 4. 重启 Obsidian，或在“设置 → 第三方插件”中点击重新加载。
 5. 关闭受限模式（如果当前开启），在“已安装插件”中启用 Curiosity Dashboard。
 
@@ -12,7 +12,7 @@
 
 ## 安装选题、脚本和复盘模板
 
-使用「创建选题」「创建脚本」「创建复盘」前，先[下载模板包](https://github.com/irollab/obsidian-curiosity-dashboard/raw/refs/heads/main/examples/curiosity-templates.zip)。已安装 v0.1.6 的用户可以直接使用，无需重装插件。
+使用「创建选题」「创建脚本」「创建复盘」前，先[下载模板包](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.7/curiosity-templates.zip)。已安装 v0.1.6 的用户可以直接使用，无需重装插件。
 
 1. 解压后，把 `99-模板` 和三个内容目录放到笔记库根目录，与 `.obsidian` 同级。已有目录请合并，跳过同名文件，保留自己的模板。
 2. 确认 `99-模板` 下直接放着 `选题卡模板.md`、`脚本大纲模板.md` 和 `发布复盘模板.md`。如果用自定义路径，请在插件设置中指定对应文件。
@@ -33,16 +33,16 @@
 
 ## 独立 Vault 验证
 
-1. 新建一个临时 Vault，安装三个发布文件。
+1. 新建一个临时 Vault，安装完整插件包。
 2. 复制 `examples/topic.md` 和 `examples/review.md` 到对应的配置目录，保持期数唯一。它们全部是示例数据。
 3. 依次检查：零/一/多焦点状态、任务勾选、阶段确认与过期写入保护、三种模板创建、重名禁止、背景缺失回退、复盘解析、窄窗口布局和移动只读。
-4. 在 Obsidian 开发者工具 Network 中确认插件未发起网络请求。
+4. 在不使用「发现」联网功能时，检查概览及主题预览没有发起外部请求。
 
 该清单需要在真实 Obsidian 开发 Vault 中手动执行；仓库单元测试不等于实机验证。
 
 ## 升级与卸载
 
-- 升级前关闭插件，备份 Vault，再同时替换三个发布文件，不要混用版本。
+- 升级前关闭插件，备份 Vault，再合并插件目录并保留 data.json，替换同版本的三个文件及 fonts/，不要混用版本。
 - 卸载时先禁用插件，然后删除 `.obsidian/plugins/curiosity-dashboard/`。
 - 升级和卸载都不会删除选题、脚本、素材、复盘或其他 Vault 数据。
 

@@ -1,0 +1,52 @@
+name: Release v0.1.7
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-0.1.7.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - run: unzip -t examples/curiosity-templates.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-0.1.7
+          path: |
+            dist/curiosity-dashboard-0.1.7.zip
+            examples/curiosity-templates.zip
+            manifest.json
+            styles.css
+            main.js
+            docs/release-0.1.7.md
+          if-no-files-found: error
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-0.1.7
+      - name: Publish verified artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v0.1.7 --target "$GITHUB_SHA" \
+            --title 'Curiosity Dashboard v0.1.7' --notes-file docs/release-0.1.7.md \
+            dist/curiosity-dashboard-0.1.7.zip examples/curiosity-templates.zip \
+            main.js manifest.json styles.css

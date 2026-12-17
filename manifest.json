@@ -1,7 +1,7 @@
 {
   "id": "curiosity-dashboard",
   "name": "Curiosity Dashboard",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "minAppVersion": "1.9.0",
   "description": "A cinematic, macOS-inspired production dashboard for creator vaults.",
   "author": "irol",

@@ -1,6 +1,8 @@
-**Curiosity Dashboard**
+**Curiosity Dashboard · v0.1.7**
 
 `Chase your curiosity` — 把创作者 Vault 中的本地 Markdown 变成电影感、macOS 视觉语言的 Obsidian 内容生产工作台。从「灵感发现」到「发布复盘」，一条完整的内容生产流水线。
+
+[下载插件 v0.1.7](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.7/curiosity-dashboard-0.1.7.zip) · [下载三份创作模板](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.7/curiosity-templates.zip) · [安装说明](#安装)
 
 # 这是什么
 
@@ -50,6 +52,24 @@ Hero 大图焦点（当前期数 / 阶段 / 下一步）+ 焦点切换器 + 本�
 
 # 截图
 
+## v0.1.7 制作队列与外观
+
+下面是新版组件在浏览器中使用虚构数据渲染的预览。背景和字体会随本地配置变化。
+
+**3D 环形浏览** · 搜索、筛选后，拖动卡片切换作品。[查看窄屏布局](docs/screenshots/narrow.png)
+
+![3D 环形制作队列](docs/screenshots/orbit.png)
+
+**实时外观设置** · 打开顶栏「外观」预览五种配色，调整玻璃不透明度。
+
+![翡翠主题与玻璃不透明度设置](docs/screenshots/theme.png)
+
+**制作时间轴** · 按截止日查看作品、下一步和当前阶段。
+
+![制作时间轴与当前阶段](docs/screenshots/timeline.png)
+
+## 其他面板
+
 ![概览](docs/screenshots/overview.png)
 
 ![发现 tab](docs/screenshots/discover.png)
@@ -58,19 +78,13 @@ Hero 大图焦点（当前期数 / 阶段 / 下一步）+ 焦点切换器 + 本�
 
 ![数据 tab](docs/screenshots/data.png)
 
-> 截图待补充——详见 [docs/screenshots-checklist.md](docs/screenshots-checklist.md)。截图应在独立测试 Vault 使用虚构示例数据，并先移除账号、文件路径、私密评论和其他个人信息。
-
-仓库不随仓库分发用户背景图。
-
 # 安装
 
 ## 方式一：下载 Release（推荐普通用户）
 
-到 [Releases 页面](https://github.com/irollab/obsidian-curiosity-dashboard/releases) 下载最新版的 `main.js`、`manifest.json`、`styles.css` 三个文件，连同 `fonts/` 目录一起放入：
+下载 [curiosity-dashboard-0.1.7.zip](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.7/curiosity-dashboard-0.1.7.zip)，解压后把整个 `curiosity-dashboard` 文件夹放到笔记库的 `.obsidian/plugins/` 下，保留 `fonts/`。请勿下载 GitHub 自动生成的 Source code 压缩包作为插件安装。
 
-```text
-<你的Vault>/.obsidian/plugins/curiosity-dashboard/
-```
+从旧版本升级时，先关闭插件并备份笔记库，再合并同名目录，替换插件文件并保留已有的 `data.json` 和自定义模板。
 
 目录结构应为：
 
@@ -90,7 +104,7 @@ Hero 大图焦点（当前期数 / 阶段 / 下一步）+ 焦点切换器 + 本�
 
 ## 安装选题、脚本和复盘模板
 
-使用「创建选题」「创建脚本」「创建复盘」前，先[下载模板包](https://github.com/irollab/obsidian-curiosity-dashboard/raw/refs/heads/main/examples/curiosity-templates.zip)。已安装 v0.1.6 的用户可以直接使用，无需重装插件。
+使用「创建选题」「创建脚本」「创建复盘」前，先[下载模板包](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.7/curiosity-templates.zip)。已安装 v0.1.6 的用户可以直接使用，无需重装插件。
 
 1. 解压后，把 `99-模板` 和三个内容目录放到笔记库根目录，与 `.obsidian` 同级。已有目录请合并，跳过同名文件，保留自己的模板。
 2. 确认 `99-模板` 下直接放着 `选题卡模板.md`、`脚本大纲模板.md` 和 `发布复盘模板.md`。如果用自定义路径，请在插件设置中指定对应文件。
@@ -189,11 +203,13 @@ dist/curiosity-dashboard/fonts/OFL.txt
 dist/curiosity-dashboard-<version>.zip
 ```
 
-ZIP 中只有 `curiosity-dashboard/` 下的发布文件，不包含源码、示例、用户数据或背景图：
+插件 ZIP 中只有 `curiosity-dashboard/` 下的发布文件，不包含源码、示例、用户数据或背景图：
 
 - `main.js`、`manifest.json`、`styles.css` — 插件主体。
 - `fonts/SmileySans-Oblique.woff2` — 得意黑 Smiley Sans v2.0.1 网页字体，仅用于展示性标题/期数，离线加载。
 - `fonts/OFL.txt` — Smiley Sans 的 SIL Open Font License 1.1 全文。
+
+Release 另附 `curiosity-templates.zip`，提供三份 Markdown 模板及默认输出目录。它应解压到笔记库根目录。
 
 版本号来自 `package.json` 并与 `manifest.json` 一致。打包命令会立即解析 ZIP 验证条目集合、UTF-8 标志、CRC、解压长度与源文件内容；任一检查失败则命令失败。
 
