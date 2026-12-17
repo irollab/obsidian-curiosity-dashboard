@@ -106,6 +106,13 @@ export class FakeElement {
     }
   }
 
+  value = '';
+
+  input(value: string): void {
+    this.value = value;
+    this.dispatch('input');
+  }
+
   keydown(key: string): FakeEvent {
     return this.dispatch('keydown', key);
   }

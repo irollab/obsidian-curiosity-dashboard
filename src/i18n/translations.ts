@@ -42,6 +42,7 @@ export type TranslationKey =
   | 'mission.quickLook' | 'mission.multipleCandidates'
   | 'thisWeek.title' | 'thisWeek.empty'
   | 'thisWeek.statStage' | 'thisWeek.statChecklist' | 'thisWeek.statQueue' | 'thisWeek.pendingItems'
+  | 'queue.all' | 'queue.overdue' | 'queue.today' | 'queue.unscheduled' | 'queue.search' | 'queue.cards' | 'queue.list' | 'queue.noMatches' | 'queue.reset'
   | 'queue.title' | 'queue.empty'
   | 'pulse.title' | 'pulse.empty' | 'pulse.sourceButton' | 'pulse.sourceButtonAria'
   | 'pulse.noSource' | 'pulse.commentsTitle' | 'pulse.commentsEmpty' | 'pulse.tableCaption'
@@ -236,6 +237,15 @@ export const TRANSLATIONS: Record<TranslationKey, Record<Locale, string>> = {
   'thisWeek.statChecklist': { zh: '清单完成', en: 'Checklist done' },
   'thisWeek.statQueue': { zh: '队列待办', en: 'Queue pending' },
   'thisWeek.pendingItems': { zh: '{count} 项', en: '{count} items' },
+  'queue.all': { zh: '全部作品', en: 'All works' },
+  'queue.overdue': { zh: '已逾期', en: 'Overdue' },
+  'queue.today': { zh: '今日截止', en: 'Due today' },
+  'queue.unscheduled': { zh: '待排期', en: 'Unscheduled' },
+  'queue.search': { zh: '搜索标题、期数或阶段', en: 'Search title, issue or stage' },
+  'queue.cards': { zh: '卡片', en: 'Cards' },
+  'queue.list': { zh: '列表', en: 'List' },
+  'queue.noMatches': { zh: '没有匹配的作品', en: 'No matching works' },
+  'queue.reset': { zh: '清除筛选', en: 'Clear filters' },
   'queue.title': { zh: '制作队列', en: 'Production Queue' },
   'queue.empty': { zh: '暂无后续制作队列。', en: 'No upcoming production queue.' },
   'pulse.title': { zh: '渠道脉搏', en: 'Channel Pulse' },

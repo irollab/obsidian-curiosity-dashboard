@@ -16,6 +16,7 @@ import {
   type DashboardTab,
 } from '@/ui/dashboard-renderer';
 
+import { renderProductionQueue } from '@/ui/renderers/production-queue';
 import { FakeElement, findAll, findByText } from '../support/fake-dom';
 
 const topic: TopicRecord = {
@@ -171,7 +172,33 @@ describe('dashboard secondary modules', () => {
     expect(findByText(week, '2 项')).toBeDefined();
   });
 
-  it('limits long week and queue collections and reports every omitted item', () => {
+  it('combines local deadline filters and search, opens a match and clears empty results', () => {
+    const root = new FakeElement();
+    const open = vi.fn(async () => undefined);
+    const rows = ['2026-06-11', '2026-06-12', '2026-06-13', '2026-02-30'].map(
+      (dueDate, i) => ({ ...topicAt(i), dueDate }),
+    );
+    renderProductionQueue(root as unknown as HTMLElement, rows, open, createTranslator('zh'),
+      new Date(2026, 5, 12, 23, 59));
+    const search = findAll(root, el => el.tag === 'input')[0]!;
+    findByText(root, '今日截止')?.parent?.click();
+    expect(findAll(root, el => el.tag === 'article')).toHaveLength(1);
+    search.input('topic 2');
+    findByText(root, 'Topic 2')?.click();
+    expect(open).toHaveBeenCalledWith(topicAt(1).path);
+    search.input('40');
+    expect(findByText(root, '没有匹配的作品')).toBeDefined();
+    findByText(root, '清除筛选')?.click();
+    expect(search.value).toBe('');
+    expect(findAll(root, el => el.tag === 'article')).toHaveLength(4);
+    findByText(root, '已逾期')?.parent?.click();
+    expect(findByText(root, 'Topic 1')).toBeDefined();
+    expect(findAll(root, el => el.tag === 'article')).toHaveLength(1);
+    findByText(root, '待排期')?.parent?.click();
+    expect(findByText(root, 'Topic 4')).toBeDefined();
+  });
+
+  it('limits the week and pages through every queued topic', () => {
     const { root } = render(model({
       queue: Array.from({ length: 9 }, (_, index) => topicAt(index)),
       thisWeek: Array.from({ length: 10 }, (_, index) => topicAt(index)),
@@ -183,7 +210,15 @@ describe('dashboard secondary modules', () => {
     expect(findByText(week, '另有 2 项')).toBeDefined();
     expect(findByText(week, '制作 · 未设置')).toBeDefined();
     expect(findAll(queue, (element) => element.tag === 'article')).toHaveLength(6);
-    expect(findByText(queue, '另有 3 项')).toBeDefined();
+    expect(findByText(queue, '第 1/2 页 · 共 9 条')).toBeDefined();
+    findByText(queue, '下一页')?.click();
+    expect(findByText(queue, 'Topic 9')).toBeDefined();
+    expect(findAll(queue, (element) => element.tag === 'article')).toHaveLength(3);
+    findByText(queue, '待排期')?.parent?.click();
+    expect(findAll(queue, (element) => element.tag === 'article')).toHaveLength(4);
+    expect(findByText(queue, 'Topic 9')).toBeUndefined();
+    findByText(queue, '列表')?.click();
+    expect(findByText(queue, '列表')?.getAttr('aria-pressed')).toBe('true');
     expect(findByText(queue, '制作 · 未设置 · 未设置')).toBeDefined();
   });
 
