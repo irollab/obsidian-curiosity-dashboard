@@ -23,10 +23,11 @@ it('previews locally, cancels changes and saves only on explicit request', async
   click('Jade');
   const slider = findAll(menu, el => el.type === 'range')[0]!;
   slider.input('69');
+  expect(shell.getAttr('data-glass-opacity')).toBe('69');
   expect(shell.style.getPropertyValue('--curiosity-cyan')).toBe(PALETTES.jade.accent);
   expect(shell.style.getPropertyValue('--curiosity-glass-opacity')).toBe('0.69');
   click('Cancel');
-  expect(slider.value).toBe('42');
+  expect(slider.value).toBe('8');
   expect(save).not.toHaveBeenCalled();
   click('Appearance');
   click('Iris');
@@ -35,7 +36,7 @@ it('previews locally, cancels changes and saves only on explicit request', async
   await vi.waitFor(() => expect(save).toHaveBeenCalledWith({ ...DEFAULT_APPEARANCE, palette: 'violet', opacity: 0 }));
   click('Appearance');
   click('Reset');
-  expect(slider.value).toBe('42');
+  expect(slider.value).toBe('8');
   click('Cancel');
   expect(slider.value).toBe('0');
 });

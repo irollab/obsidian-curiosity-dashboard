@@ -64,6 +64,7 @@ export function renderAppearance(
   function preview(value: Appearance): void {
     draft = value;
     shell.setAttr('data-palette', value.palette);
+    shell.setAttr('data-glass-opacity', String(value.opacity));
     const palette = PALETTES[value.palette];
     shell.style.setProperty('--curiosity-cyan', palette.accent);
     shell.style.setProperty('--curiosity-blue', palette.primary);

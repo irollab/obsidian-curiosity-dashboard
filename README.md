@@ -27,7 +27,19 @@
 
 以下截图来自 Linux 版 Obsidian 1.15.1 的独立示例库，使用「宣纸」主题和演示数据。
 
-[任务管理](docs/screenshots/studio-tasks.png) · [创作工作流](docs/screenshots/studio-workflow.png) · [选题立项](docs/screenshots/studio-promote.png) · [灵感发现](docs/screenshots/studio-discover.png) · [发布复盘](docs/screenshots/studio-data.png)
+[创作概览](docs/screenshots/studio-overview.png) · [任务管理](docs/screenshots/studio-tasks.png) · [创作工作流](docs/screenshots/studio-workflow.png) · [选题立项](docs/screenshots/studio-promote.png) · [灵感发现](docs/screenshots/studio-discover.png) · [发布复盘](docs/screenshots/studio-data.png)
+
+### 流体玻璃卡片
+
+![Obsidian 客户端中的流体玻璃复盘卡片](docs/screenshots/studio-data.png)
+
+工作台使用 [Fluid Glass UI](https://github.com/csuyincs-creator/fluidglass-ui/blob/main/README.zh-CN.md) 的 WebGL 着色器和玻璃材质。移动指针或触摸卡片可扰动流体。「外观」里的玻璃不透明度默认 8%，已保存的设置会保留。背景流动速度只控制封面，卡片独立播放。
+
+指标卡高 144px，任务、工程、工作流等内容卡随内容增高。卡片共享最多 8 个 WebGL 上下文，超出预算或无法使用 WebGL 时自动切换为 CSS 效果。系统开启「减少动态效果」时使用静态材质。
+
+渲染器和样式已针对 Obsidian 的视图生命周期与布局调整。原作者为 csuyincs-creator（清晨方白晓），[Apache-2.0 许可及修改说明](src/vendor/fluidglass/LICENSE.txt) 随插件打包。所有材质资源均在本地运行。
+
+### 其他功能
 
 - **工程目录直达**在桌面端「任务 → 创作工程 → 管理目录」中填写本机文件夹的绝对路径，点击「固定目录」。点击目录名可在系统文件管理器打开。取消固定只移除快捷方式。路径和监控开关保存在本机当前笔记库的本地存储中，不写入笔记。
 - **Git 状态监控**需要系统能找到 Git。只为你信任的仓库根目录勾选监控，已有快捷方式点「配置 Git」即可设置。任务面板显示期间每分钟检查一次，也可以手动刷新或停止监控。展示分支、暂存、未暂存、未跟踪和冲突状态。未跟踪目录按 Git 默认方式合并计数，子模块不计。领先和落后以本地已有的上游引用为准，插件不会执行 fetch、pull、commit 或 push。

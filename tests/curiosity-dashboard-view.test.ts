@@ -461,7 +461,7 @@ describe('CuriosityDashboardView', () => {
     expect(plugin.settings.appearance).toBeUndefined();
     findByText(view.contentEl, '保存主题')?.click();
     await vi.waitFor(() => expect(saveSettings).toHaveBeenCalledTimes(2));
-    expect(plugin.settings.appearance).toMatchObject({ palette: 'jade', opacity: 42, speed: 0 });
+    expect(plugin.settings.appearance).toMatchObject({ palette: 'jade', opacity: 8, speed: 0 });
     expect(load).toHaveBeenCalledOnce();
   });
 

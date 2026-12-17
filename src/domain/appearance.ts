@@ -17,7 +17,7 @@ export interface Appearance {
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
-  palette: 'paper', opacity: 42, speed: 0, strength: 55, followPointer: false,
+  palette: 'paper', opacity: 8, speed: 0, strength: 55, followPointer: false,
 };
 
 function percent(value: unknown, fallback: number): number {

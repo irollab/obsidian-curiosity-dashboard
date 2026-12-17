@@ -7,6 +7,7 @@ const releaseFiles = [
   'styles.css',
   'fonts/SmileySans-Oblique.woff2',
   'fonts/OFL.txt',
+  'src/vendor/fluidglass/LICENSE.txt',
 ];
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 

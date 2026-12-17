@@ -1,3 +1,4 @@
+import { mountFluidGlass } from '@/vendor/fluidglass/engine.js';
 import { setIcon } from 'obsidian';
 
 import type { ProjectAccess } from '@/adapters/local-projects';
@@ -54,9 +55,12 @@ export interface DashboardHandlers {
 }
 
 export class DashboardRenderer {
+  private stopGlass: (() => void) | undefined;
   private stopProjects: (() => void) | undefined;
 
   dispose(): void {
+    this.stopGlass?.();
+    this.stopGlass = undefined;
     this.stopProjects?.();
     this.stopProjects = undefined;
   }
@@ -181,6 +185,7 @@ export class DashboardRenderer {
     }
 
     renderFooter(shell, t);
+    this.stopGlass = mountFluidGlass(shell);
 
     const activeButton = buttons.find(({ id }) => id === activeTab)?.button;
     if (activeButton === undefined) throw new Error(`Unknown dashboard tab: ${activeTab}`);

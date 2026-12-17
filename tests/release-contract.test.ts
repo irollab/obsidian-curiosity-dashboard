@@ -77,10 +77,10 @@ describe('release documentation contract', () => {
     expect(verifier).toContain('crc32');
   });
 
-  it('bundles the Smiley Sans webfont and OFL license as required release files', async () => {
+  it('bundles the Smiley Sans and the Fluid Glass license as required release files', async () => {
     const pkg = await text('scripts/package.mjs');
     const verify = await text('scripts/verify-package.mjs');
-    for (const file of ['fonts/SmileySans-Oblique.woff2', 'fonts/OFL.txt']) {
+    for (const file of ['fonts/SmileySans-Oblique.woff2', 'fonts/OFL.txt', 'src/vendor/fluidglass/LICENSE.txt']) {
       expect(pkg).toContain(file);
       expect(verify).toContain(file);
     }
