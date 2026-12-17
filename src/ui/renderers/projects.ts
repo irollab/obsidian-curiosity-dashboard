@@ -149,7 +149,7 @@ export function renderProjects(parent: HTMLElement, access: ProjectAccess, t: Tr
     void poll();
   }
   refresh.addEventListener('click', () => void poll());
-  showForm(!projects.length);
+  showForm(false);
   rebuild();
   return () => {
     stopped = true;

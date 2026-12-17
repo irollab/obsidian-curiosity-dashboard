@@ -67,6 +67,15 @@ export function renderDiscoverDeck(
 
   const actions = section.createDiv({ cls: 'curiosity-discover-actions' });
   actions.createEl('p', { cls: 'curiosity-discover-hint', text: t.t('discover.selectHint') });
+  const tally = actions.createSpan({ cls: 'studio-tally', attr: { role: 'status' } });
+  const updateCount = (): void => {
+    tally.empty();
+    tally.createSpan({ text: t.t('studio.selected', {
+      hotspots: selectedHotspots.size, signals: selected(signalChecks).length,
+    }) });
+  };
+  grid.addEventListener('change', updateCount);
+  updateCount();
   const copy = actions.createEl('button', {
     cls: 'curiosity-write-action curiosity-discover-copy',
     text: t.t('discover.copyButton'), type: 'button',
@@ -106,6 +115,7 @@ function renderHotspotColumn(
   // 按来源分类过滤：点某个分类 = 单独聚焦它（其余隐藏）；再点同一个 = 恢复全部。
   const sources = [...new Set(items.map((item) => item.source))];
   let focus: string | null = null; // null = 显示全部
+  const filters = col.createDiv({ cls: 'curiosity-discover-filters' });
   const list = col.createDiv({ cls: 'curiosity-discover-list' });
   const pager = col.createDiv({ cls: 'curiosity-discover-pager' });
   let page = 0;
@@ -125,10 +135,10 @@ function renderHotspotColumn(
     });
   };
 
-  const filters = col.createDiv({ cls: 'curiosity-discover-filters' });
   const updateChips = (): void => {
     for (const chip of chips) {
-      const isFocus = chip.dataset.source === focus;
+      const isFocus = chip.dataset.source === (focus ?? '');
+      chip.setAttr('aria-pressed', String(isFocus));
       if (isFocus) chip.addClass('is-focus'); else chip.removeClass('is-focus');
       if (focus !== null && !isFocus) chip.addClass('is-dim'); else chip.removeClass('is-dim');
     }
@@ -154,7 +164,6 @@ function renderHotspotColumn(
       cls: 'curiosity-discover-filter-chip', text: source, type: 'button',
     });
     chip.dataset.source = source;
-    tintBySource(chip, source);
     chips.push(chip);
     chip.addEventListener('click', () => {
       // 已聚焦同一项 → 取消（回全部）；否则聚焦该项（其余自动隐藏）。
@@ -165,6 +174,7 @@ function renderHotspotColumn(
     });
   }
 
+  updateChips();
   renderPage();
 }
 
@@ -192,6 +202,9 @@ function renderHotspotRow(
       text: item.title,
       attr: { role: 'link', tabindex: '0', 'aria-label': item.title },
     });
+    link.addEventListener('keydown', event => {
+      if (event.key === 'Enter') link.click();
+    });
     link.addEventListener('click', (event) => {
       event.preventDefault();
       handlers.openHotspot(item.url);
@@ -201,8 +214,7 @@ function renderHotspotRow(
   }
 
   const meta = body.createDiv({ cls: 'curiosity-discover-meta' });
-  const tag = meta.createSpan({ cls: 'curiosity-discover-source-tag', text: item.source });
-  tintBySource(tag, item.source);
+  meta.createSpan({ cls: 'curiosity-discover-source-tag', text: item.source });
   if (item.publishedAt !== null) {
     meta.createSpan({ cls: 'curiosity-discover-date', text: item.publishedAt });
   }
@@ -238,22 +250,6 @@ function renderSignalColumn(
 
 function selected<T>(checks: Array<{ item: T; input: HTMLInputElement }>): T[] {
   return checks.filter((c) => c.input.checked).map((c) => c.item);
-}
-
-// 由来源名稳定散列出色相，给分类标签/过滤 chip 上不同底色以便区分。
-function sourceHue(source: string): number {
-  let hash = 0;
-  for (let i = 0; i < source.length; i += 1) {
-    hash = (hash * 31 + source.charCodeAt(i)) % 360;
-  }
-  return hash;
-}
-
-function tintBySource(element: HTMLElement, source: string): void {
-  const hue = sourceHue(source);
-  element.style.setProperty('background', `hsla(${hue}, 70%, 50%, 0.22)`);
-  element.style.setProperty('border-color', `hsla(${hue}, 70%, 60%, 0.45)`);
-  element.style.setProperty('color', `hsl(${hue}, 80%, 80%)`);
 }
 
 // 选择去重键：优先 url（小写去空白），无 url 时退回标题。

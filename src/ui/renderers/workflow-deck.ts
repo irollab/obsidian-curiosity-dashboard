@@ -14,7 +14,7 @@ export function renderWorkflowDeck(
   initialGroup: WorkflowGroup | null = null,
 ): void {
   const section = parent.createEl('section', { cls: 'curiosity-section curiosity-workflow' });
-  renderWindowTitlebar(section, t.t('tab.workflow'), focusMeta(model, t));
+  renderWindowTitlebar(section, t.t('studio.templates'), focusMeta(model, t));
 
   if (!model.promptTemplatesPresent) {
     renderEmpty(section, handlers, t);
@@ -79,6 +79,7 @@ function renderSegmentedGroups(
       type: 'button',
       attr: { role: 'tab', 'aria-selected': String(isActive) },
     });
+    segment.setAttr('tabindex', isActive ? '0' : '-1');
     const panel = panels.createDiv({
       cls: 'curiosity-workflow-panel',
       attr: { role: 'tabpanel' },
@@ -91,11 +92,23 @@ function renderSegmentedGroups(
     return { segment, panel };
   });
 
-  for (const entry of entries) {
+  for (const [index, entry] of entries.entries()) {
+    entry.segment.addEventListener('keydown', event => {
+      const next = event.key === 'ArrowRight' ? (index + 1) % entries.length
+        : event.key === 'ArrowLeft' ? (index + entries.length - 1) % entries.length
+        : event.key === 'Home' ? 0 : event.key === 'End' ? entries.length - 1 : -1;
+      if (next < 0) return;
+      event.preventDefault();
+      const target = entries[next]?.segment;
+      target?.click();
+      target?.focus();
+    });
     entry.segment.addEventListener('click', () => {
       for (const other of entries) {
         const on = other === entry;
-        other.segment.classList.toggle('is-active', on);
+        if (on) other.segment.addClass('is-active');
+        else other.segment.removeClass('is-active');
+        other.segment.setAttr('tabindex', on ? '0' : '-1');
         other.segment.setAttr('aria-selected', String(on));
         other.panel.hidden = !on;
       }
@@ -115,6 +128,11 @@ function renderCard(
   const checks: Array<{ text: string; input: HTMLInputElement }> = [];
   if (isIdeas) renderIdeaList(card, model.ideas, checks, handlers, t);
 
+  const preview = card.createEl('details', { cls: 'studio-template' });
+  preview.createEl('summary', { text: t.t('studio.preview') });
+  preview.addEventListener('toggle', () => {
+    if (preview.open && !preview.querySelector('pre')) preview.createEl('pre', { text: action.body });
+  });
   const blockedNoFocus = action.needsFocus && focusTopic(model) === null;
   const buttons = card.createDiv({ cls: 'curiosity-workflow-actions' });
 

@@ -103,6 +103,21 @@ export type TranslationKey =
   | 'discover.noTemplate' | 'discover.fetchFailed' | 'discover.staleAt'
   | 'discover.prevPage' | 'discover.nextPage' | 'discover.pageInfo'
   | 'discover.templateMissing' | 'discover.seedTemplate' | 'discover.filterAll'
+  | 'studio.tasks'
+  | 'studio.workflow'
+  | 'studio.promote'
+  | 'studio.discover'
+  | 'studio.data'
+  | 'studio.templates'
+  | 'studio.preview'
+  | 'studio.pending'
+  | 'studio.promoteHint'
+  | 'studio.find'
+  | 'studio.selected'
+  | 'studio.task'
+  | 'studio.topic'
+  | 'studio.metrics'
+  | 'studio.progress'
   | 'discover.pendingTitle' | 'action.promote' | 'view.promoteFailed' | 'promote.empty';
 
 export const TRANSLATIONS: Record<TranslationKey, Record<Locale, string>> = {
@@ -330,7 +345,7 @@ export const TRANSLATIONS: Record<TranslationKey, Record<Locale, string>> = {
   'project.untracked': { zh: '未跟踪 {count}', en: 'Untracked {count}' },
   'project.conflicts': { zh: '冲突 {count}', en: 'Conflicts {count}' },
   'chart.title': { zh: '复盘对比', en: 'Review comparison' },
-  'chart.hint': { zh: '卡片显示单条记录最高值。选择指标查看排名，缺失值不计入。', en: 'Cards show peak values per record. Select a metric to rank available observations.' },
+  'chart.hint': { zh: '各项显示单条记录的最高值。点击指标查看排名，缺失值不参与比较。', en: 'Cards show peak values per record. Select a metric to rank available observations.' },
   'chart.coverage': { zh: '{metric} · 有效记录 {count} / {total}', en: '{metric} · {count} of {total} records' },
   'queue.priority': { zh: '优先级', en: 'Priority' },
   'queue.due': { zh: '截止日期', en: 'Due date' },
@@ -506,10 +521,25 @@ export const TRANSLATIONS: Record<TranslationKey, Record<Locale, string>> = {
   'discover.prevPage': { zh: '上一页', en: 'Prev' },
   'discover.nextPage': { zh: '下一页', en: 'Next' },
   'discover.pageInfo': { zh: '第 {page}/{total} 页 · 共 {count} 条', en: 'Page {page}/{total} · {count} total' },
-  'discover.templateMissing': { zh: '还缺少「发现」选题模板，点右侧按钮一键生成。', en: 'The discovery topic template is missing. Click to generate it.' },
+  'discover.templateMissing': { zh: '生成发现模板后，即可把所选内容整理成选题提示词。', en: 'The discovery topic template is missing. Click to generate it.' },
   'discover.seedTemplate': { zh: '生成发现模板', en: 'Generate template' },
   'discover.filterAll': { zh: '全部', en: 'All' },
-  'discover.pendingTitle': { zh: '待评估 · 待立项（{count}）', en: 'Pending topics ({count})' },
+  'studio.tasks': { zh: '任务管理', en: 'Task management' },
+  'studio.workflow': { zh: '创作工作流', en: 'Creative workflow' },
+  'studio.promote': { zh: '选题立项', en: 'Topic planning' },
+  'studio.discover': { zh: '灵感发现', en: 'Discovery' },
+  'studio.data': { zh: '发布复盘', en: 'Performance' },
+  'studio.templates': { zh: '提示词库', en: 'Prompt library' },
+  'studio.preview': { zh: '预览模板', en: 'Preview template' },
+  'studio.pending': { zh: '待评估选题', en: 'Pending topics' },
+  'studio.promoteHint': { zh: '点击标题查看选题卡。立项后，该选题将成为当前作品。', en: 'Open a title to review it. Promoting a topic makes it the current work.' },
+  'studio.find': { zh: '搜索标题或期数', en: 'Search title or issue' },
+  'studio.selected': { zh: '已选 {hotspots} 条热点 · {signals} 条反馈', en: 'Selected {hotspots} stories · {signals} signals' },
+  'studio.task': { zh: '任务内容', en: 'Task' },
+  'studio.topic': { zh: '所属选题', en: 'Topic' },
+  'studio.metrics': { zh: '平台明细', en: 'Platform breakdown' },
+  'studio.progress': { zh: '已完成 {done} / {total}', en: 'Completed {done} / {total}' },
+  'discover.pendingTitle': { zh: '共 {count} 个选题', en: 'Pending topics ({count})' },
   'promote.empty': { zh: '暂无待评估选题', en: 'No pending topics' },
 };
 

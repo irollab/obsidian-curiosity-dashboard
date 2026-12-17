@@ -386,7 +386,7 @@ describe('dashboard secondary modules', () => {
     expect(findByText(pulse, '另有 2 条评论')).toBeDefined();
   });
 
-  it('渠道脉搏：平台标签彩色、播放量最高值放大突出', () => {
+  it('渠道脉搏：平台标签继承主题，按列标记最高值', () => {
     const { root } = render(model({
       metrics: [
         {
@@ -402,12 +402,12 @@ describe('dashboard secondary modules', () => {
     }), 'data');
     const pulse = section(root, '渠道脉搏');
 
-    // 平台渲染为彩色标签 span
+    // 平台名称保留原文，颜色交由主题控制
     const platforms = findAll(pulse, (element) => element.classList.has('curiosity-pulse-platform'));
     expect(platforms.map((element) => element.textContent)).toEqual(['B站', '抖音']);
-    expect(platforms[0]?.style.getPropertyValue('background')).not.toBe('');
+    expect(platforms[0]?.style.getPropertyValue('background')).toBe('');
 
-    // 每个指标列的最高值各自放大突出（播放/点赞/评论 各 1 个）
+    // 每个指标列的最高值各自突出（播放/点赞/评论 各 1 个）
     const topCells = findAll(pulse, (element) =>
       element.classList.has('curiosity-pulse-top'));
     expect(topCells).toHaveLength(3);
@@ -658,6 +658,20 @@ describe('workflow deck tab', () => {
     needsFocus: true, output: '40-脚本大纲/草稿', body: '基于 {{focus_topic}}', sourcePath: 'y.md',
   };
 
+  it('supports keyboard navigation between template groups and exposes previews', () => {
+    const { root } = render(model({
+      workflowActions: [evalAction, scriptAction], promptTemplatesPresent: true,
+    }), 'workflow');
+    const tabs = findAll(root, el => el.classList.has('curiosity-segment'));
+    expect(tabs[0]?.getAttr('tabindex')).toBe('0');
+    expect(tabs[0]?.keydown('ArrowLeft').defaultPrevented).toBe(true);
+    expect(tabs[1]?.getAttr('aria-selected')).toBe('true');
+    expect(tabs[0]?.getAttr('tabindex')).toBe('-1');
+    tabs[1]?.keydown('Home');
+    expect(tabs[0]?.getAttr('aria-selected')).toBe('true');
+    expect(findAll(root, el => el.tag === 'summary' && el.text === '预览模板')).toHaveLength(2);
+  });
+
   it('工作流 tab 渲染分组与按钮', () => {
     const root = new FakeElement();
     const actions = handlers();
@@ -696,6 +710,21 @@ describe('workflow deck tab', () => {
 
 describe('promote tab', () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it('searches all pending cards before pagination and opens the original without promotion', () => {
+    const pending = Array.from({ length: 13 }, (_, i) => ({ ...topicAt(i), stage: null }));
+    const { root, actions } = render(model({ pickableTopics: pending }), 'promote');
+    const search = findAll(root, el => el.type === 'search')[0]!;
+    search.input('#40');
+    expect(findAll(root, el => el.classList.has('curiosity-pending-item'))).toHaveLength(1);
+    findByText(root, 'Topic 1')?.click();
+    expect(actions.openPath).toHaveBeenCalledWith(pending[0]?.path);
+    expect(actions.promoteTopic).not.toHaveBeenCalled();
+    search.input('missing');
+    expect(findByText(root, '没有匹配的作品')).toBeDefined();
+    search.input('topic 12');
+    expect(findByText(root, 'Topic 12')).toBeDefined();
+  });
 
   it('列出待评估（无阶段）选题并提供立项按钮，已入流水线的不显示', () => {
     const root = new FakeElement();

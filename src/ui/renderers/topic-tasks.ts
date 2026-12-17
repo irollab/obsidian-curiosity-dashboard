@@ -47,6 +47,10 @@ export async function renderTopicTasks(
   const filters = tools.createDiv({ cls: 'curiosity-queue-modes' });
   const done = rows.filter(row => row.task.checked).length;
   const counts = { done, pending: rows.length - done, all: rows.length };
+  const progress = tools.createSpan({ cls: 'studio-progress',
+    text: t.t('studio.progress', { done, total: rows.length }),
+  });
+  progress.style.setProperty('--done', `${100 * done / rows.length}%`);
   const buttons = FILTERS.map(filter => {
     const button = filters.createEl('button', {
       type: 'button', text: `${t.t(`board.${filter}`)} ${counts[filter]}`,
@@ -57,6 +61,10 @@ export async function renderTopicTasks(
     });
     return { button, filter };
   });
+  const header = section.createDiv({ cls: 'studio-task-head' });
+  for (const key of ['studio.task', 'studio.topic', 'queue.due'] as const) {
+    header.createSpan({ text: t.t(key) });
+  }
   const list = section.createDiv({ cls: 'curiosity-board-list', attr: { 'aria-live': 'polite' } });
   const pager = section.createDiv({ cls: 'curiosity-discover-pager' });
   search.addEventListener('input', () => {
@@ -81,11 +89,6 @@ export async function renderTopicTasks(
     const start = state.page * PAGE_SIZE;
     for (const { topic, task } of matches.slice(start, start + PAGE_SIZE)) {
       const row = list.createDiv({ cls: 'curiosity-board-row' });
-      const source = row.createEl('button', {
-        type: 'button', cls: 'curiosity-board-source', text: `#${topic.issue} · ${topic.title}`,
-        attr: { title: topic.path },
-      });
-      source.addEventListener('click', () => void handlers.openPath(topic.path + '#本期执行清单'));
       const toggle = row.createEl('button', {
         type: 'button', text: task.text,
         cls: `curiosity-task curiosity-write-action${task.checked ? ' is-checked' : ''}`,
@@ -94,6 +97,11 @@ export async function renderTopicTasks(
       toggle.disabled = model.mobileReadOnly;
       if (model.mobileReadOnly) toggle.setAttr('title', t.t('common.mobileReadonlyMode'));
       else bindGuardedAction(toggle, () => handlers.toggleTask(topic.path, task));
+      const source = row.createEl('button', {
+        type: 'button', cls: 'curiosity-board-source', text: `#${topic.issue} · ${topic.title}`,
+        attr: { title: topic.path },
+      });
+      source.addEventListener('click', () => void handlers.openPath(topic.path + '#本期执行清单'));
       row.createSpan({ text: topic.dueDate ?? t.t('queue.unscheduled') });
     }
     renderPager(pager, state.page, pages, matches.length, t, update);

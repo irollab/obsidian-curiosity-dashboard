@@ -29,7 +29,7 @@ export function renderHero(
     attr: { 'aria-label': t.t('hero.menuAria') },
   });
   menu.createEl('h1', {
-    text: activeTab === 'overview' ? t.t('studio.home') : t.t(`tab.${activeTab}`),
+    text: t.t(activeTab === 'overview' ? 'studio.home' : `studio.${activeTab}`),
   });
   const date = menu.createSpan({
     cls: 'studio-date',

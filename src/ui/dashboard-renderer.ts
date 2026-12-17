@@ -169,10 +169,10 @@ export class DashboardRenderer {
       } else if (id === 'discover') {
         renderDiscoverDeck(panel, model, handlers, t, hotspotsLoading);
       } else if (id === 'tasks') {
+        void renderTopicTasks(panel, model, handlers, t, this.taskFilters);
         if (handlers.projects && !model.mobileReadOnly) {
           this.stopProjects = renderProjects(panel, handlers.projects, t);
         }
-        void renderTopicTasks(panel, model, handlers, t, this.taskFilters);
         renderMissionControl(panel, model, handlers, t);
         renderThisWeek(panel, model, handlers.openPath, t);
       } else {
