@@ -124,6 +124,7 @@ export class CuriosityDashboardView extends ItemView {
         current: this.plugin.settings.appearance ?? DEFAULT_APPEARANCE,
         ...(model.mobileReadOnly ? {} : { save: (value: Appearance) => this.saveAppearance(value) }),
       },
+      readTopic: (path) => this.plugin.gateway.read(path),
       openPath: (path) => this.openPath(path),
       toggleTask: (path, task) => this.toggleTask(path, task),
       confirmAdvance: (path, stage) => this.confirmAdvance(path, stage),

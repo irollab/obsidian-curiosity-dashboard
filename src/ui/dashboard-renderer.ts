@@ -9,6 +9,7 @@ import type { Translator } from '@/i18n/translator';
 import type { ThemeControls } from './renderers/appearance';
 import { renderHero } from './renderers/hero';
 import { renderMissionControl } from './renderers/mission-control';
+import { renderTopicTasks, type TaskFilters } from './renderers/topic-tasks';
 import { renderThisWeek } from './renderers/this-week';
 import { renderProductionQueue } from './renderers/production-queue';
 import { renderChannelPulse } from './renderers/channel-pulse';
@@ -23,6 +24,7 @@ export type AssociationField = 'script_path' | 'asset_path' | 'review_path';
 
 export interface DashboardHandlers {
   theme?: ThemeControls;
+  readTopic?(path: string): Promise<string>;
   openPath(path: string): Promise<void>;
   toggleTask(path: string, task: ChecklistTask): Promise<void>;
   confirmAdvance(path: string, stage: Stage): Promise<void>;
@@ -49,6 +51,8 @@ export interface DashboardHandlers {
 }
 
 export class DashboardRenderer {
+  private readonly taskFilters: TaskFilters = { filter: 'pending', query: '', page: 0 };
+
   render(
     container: HTMLElement,
     model: DashboardModel,
@@ -136,6 +140,7 @@ export class DashboardRenderer {
       } else if (id === 'discover') {
         renderDiscoverDeck(panel, model, handlers, t, hotspotsLoading);
       } else if (id === 'tasks') {
+        void renderTopicTasks(panel, model, handlers, t, this.taskFilters);
         renderMissionControl(panel, model, handlers, t);
         renderThisWeek(panel, model, handlers.openPath, t);
       } else {

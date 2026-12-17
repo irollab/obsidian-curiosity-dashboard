@@ -129,7 +129,7 @@ function titleFromBasename(basename: string): string {
   return basename.replace(/^\d+(?:期)?(?:[-_\s]+)?/, '');
 }
 
-function compareTopics(left: TopicRecord, right: TopicRecord): number {
+export function compareTopics(left: TopicRecord, right: TopicRecord): number {
   const leftDue = left.dueDate === null ? null : parseLocalDate(left.dueDate);
   const rightDue = right.dueDate === null ? null : parseLocalDate(right.dueDate);
   if (leftDue === null && rightDue !== null) return 1;

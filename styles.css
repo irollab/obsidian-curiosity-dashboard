@@ -2139,3 +2139,85 @@
 @media (prefers-reduced-motion: reduce) {
   .curiosity-dashboard .curiosity-orbit .curiosity-orbit-card { transition: none; }
 }
+
+.curiosity-dashboard .curiosity-topic-tasks {
+  container: topic-tasks / inline-size;
+}
+.curiosity-dashboard .curiosity-board-list { display: grid; gap: 6px; }
+.curiosity-dashboard .curiosity-board-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 100px;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 14px;
+  border: 1px solid var(--curiosity-glass-border);
+  border-radius: 12px;
+  background: var(--curiosity-glass-card-bg);
+}
+.curiosity-dashboard .curiosity-board-row button {
+  white-space: normal;
+  height: auto;
+  box-shadow: none;
+}
+.curiosity-dashboard .curiosity-board-source {
+  background: transparent;
+  border: none;
+  color: var(--curiosity-cyan);
+  padding: 4px;
+}
+.curiosity-dashboard .curiosity-board-row > span,
+.curiosity-dashboard .curiosity-topic-tasks details {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--curiosity-muted);
+  overflow-wrap: anywhere;
+}
+.curiosity-dashboard .curiosity-topic-tasks .curiosity-discover-pager {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+@container topic-tasks (max-width: 620px) {
+  .curiosity-dashboard .curiosity-board-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 10px;
+  }
+  .curiosity-dashboard .curiosity-board-row .curiosity-task {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+.curiosity-dashboard .curiosity-follow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.curiosity-dashboard .curiosity-theme-sample { position: relative; overflow: hidden; }
+.curiosity-dashboard .curiosity-theme-sample span { position: relative; z-index: 1; }
+.curiosity-dashboard .curiosity-dashboard-shell[data-flow="pointer"] .curiosity-hero {
+  --flow-center: var(--flow-x, 65%) var(--flow-y, 44%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .curiosity-dashboard [data-flow="pointer"] .curiosity-hero::before,
+  .curiosity-dashboard [data-flow="auto"] .curiosity-hero::before,
+  .curiosity-dashboard [data-flow="pointer"] .curiosity-theme-sample::before,
+  .curiosity-dashboard [data-flow="auto"] .curiosity-theme-sample::before {
+    content: "";
+    position: absolute;
+    inset: -14%;
+    pointer-events: none;
+    opacity: var(--flow-alpha);
+    background:
+      radial-gradient(ellipse 38% 52% at var(--flow-center, 65% 44%), var(--curiosity-cyan), transparent 82%),
+      radial-gradient(ellipse 42% 54% at 78% 74%, var(--curiosity-blue), transparent 85%),
+      radial-gradient(ellipse 32% 60% at 42% 30%, var(--curiosity-purple), transparent 88%);
+    animation: curiosity-flow var(--flow-duration) ease-in-out infinite alternate;
+  }
+}
+@keyframes curiosity-flow {
+  from { transform: translate3d(-6%, -4%, 0) rotate(-6deg) scale(1.04); }
+  50% { transform: translate3d(4%, 6%, 0) rotate(3deg) scale(1.15); }
+  to { transform: translate3d(7%, -3%, 0) rotate(8deg) scale(1.06); }
+}

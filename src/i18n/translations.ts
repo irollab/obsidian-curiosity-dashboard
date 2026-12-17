@@ -49,6 +49,10 @@ export type TranslationKey =
   | 'theme.readonly' | 'queue.ring' | 'queue.timeline' | 'queue.prev'
   | 'queue.next' | 'queue.open' | 'queue.hint' | 'queue.schedule'
   | 'queue.invalid'
+  | 'board.title' | 'board.pending' | 'board.done' | 'board.all'
+  | 'board.search' | 'board.noMatch' | 'board.none' | 'board.loading'
+  | 'board.empty' | 'board.skipped' | 'flow.speed' | 'flow.strength'
+  | 'flow.off' | 'flow.pointer'
   | 'queue.title' | 'queue.empty'
   | 'pulse.title' | 'pulse.empty' | 'pulse.sourceButton' | 'pulse.sourceButtonAria'
   | 'pulse.noSource' | 'pulse.commentsTitle' | 'pulse.commentsEmpty' | 'pulse.tableCaption'
@@ -273,6 +277,20 @@ export const TRANSLATIONS: Record<TranslationKey, Record<Locale, string>> = {
   'queue.hint': { zh: '拖动或按左右键切换，点击中间卡片打开', en: 'Drag or use arrow keys. Select the center card to open.' },
   'queue.schedule': { zh: '按截止日期排列 · 高亮当前阶段', en: 'Ordered by deadline · Current stage highlighted' },
   'queue.invalid': { zh: '日期无效', en: 'Invalid date' },
+  'board.title': { zh: '跨选题待办', en: 'Topic tasks' },
+  'board.pending': { zh: '待办', en: 'Pending' },
+  'board.done': { zh: '已完成', en: 'Done' },
+  'board.all': { zh: '全部', en: 'All' },
+  'board.search': { zh: '搜索任务、选题或期数', en: 'Search tasks, topics or issues' },
+  'board.noMatch': { zh: '未找到匹配的任务', en: 'No matching tasks' },
+  'board.none': { zh: '当前筛选下没有任务', en: 'No tasks in this view' },
+  'board.loading': { zh: '正在读取选题清单…', en: 'Reading topic checklists…' },
+  'board.empty': { zh: '选题卡中未找到「本期执行清单」任务。', en: 'No checklist tasks under “本期执行清单”.' },
+  'board.skipped': { zh: '{count} 篇笔记读取失败，查看路径', en: 'Could not read {count} notes. Show paths' },
+  'flow.speed': { zh: '背景流动速度', en: 'Background speed' },
+  'flow.strength': { zh: '流光强度', en: 'Glow strength' },
+  'flow.off': { zh: '关闭', en: 'Off' },
+  'flow.pointer': { zh: '跟随鼠标', en: 'Follow pointer' },
   'queue.title': { zh: '制作队列', en: 'Production Queue' },
   'queue.empty': { zh: '暂无后续制作队列。', en: 'No upcoming production queue.' },
   'pulse.title': { zh: '渠道脉搏', en: 'Channel Pulse' },

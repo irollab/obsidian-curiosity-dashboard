@@ -30,13 +30,30 @@ export function renderAppearance(
     button.addEventListener('click', () => preview({ ...draft, palette: key }));
     return { key, button };
   });
-  const label = panel.createEl('label', { cls: 'curiosity-theme-opacity' });
-  label.createSpan({ text: t.t('theme.opacity') });
-  const output = label.createEl('output');
-  const slider = label.createEl('input', {
-    type: 'range', attr: { min: '0', max: '100', step: '1', 'aria-label': t.t('theme.opacity') },
+  const ranges = (['opacity', 'speed', 'strength'] as const).map(key => {
+    const text = key === 'opacity' ? t.t('theme.opacity') : t.t(`flow.${key}`);
+    const label = panel.createDiv({ cls: 'curiosity-theme-opacity' });
+    label.createSpan({ text });
+    const output = label.createEl('output');
+    const slider = label.createEl('input', {
+      type: 'range', attr: { min: '0', max: '100', step: '1', 'aria-label': text },
+    });
+    slider.addEventListener('input', () => preview({ ...draft, [key]: Number(slider.value) }));
+    return { key, slider, output };
   });
-  slider.addEventListener('input', () => preview({ ...draft, opacity: Number(slider.value) }));
+  const follow = panel.createEl('label', { cls: 'curiosity-follow' });
+  const pointer = follow.createEl('input', { type: 'checkbox' });
+  follow.createSpan({ text: t.t('flow.pointer') });
+  pointer.addEventListener('change', () => preview({ ...draft, followPointer: pointer.checked }));
+  const reduced = shell.ownerDocument?.defaultView?.matchMedia('(prefers-reduced-motion: reduce)');
+  shell.addEventListener('pointermove', event => {
+    if (!draft.speed || !draft.strength || !draft.followPointer || reduced?.matches) return;
+    const hero = (event.target as Element).closest<HTMLElement>('.curiosity-hero');
+    if (!hero) return;
+    const rect = hero.getBoundingClientRect();
+    hero.style.setProperty('--flow-x', `${(event.clientX - rect.left) / rect.width * 100}%`);
+    hero.style.setProperty('--flow-y', `${(event.clientY - rect.top) / rect.height * 100}%`);
+  });
   const sample = panel.createDiv({ cls: 'curiosity-theme-sample' });
   sample.createSpan({ text: t.t('theme.preview') });
   const status = panel.createDiv({ attr: { role: 'status' } });
@@ -52,8 +69,15 @@ export function renderAppearance(
     shell.style.setProperty('--curiosity-bg', palette.background);
     shell.style.setProperty('--curiosity-glass-opacity', String(value.opacity / 100));
     shell.style.setProperty('--curiosity-glass-card-bg', `rgba(24, 27, 40, ${value.opacity / 100})`);
-    slider.value = String(value.opacity);
-    output.value = `${value.opacity}%`;
+    const moving = value.speed > 0 && value.strength > 0;
+    shell.setAttr('data-flow', moving ? (value.followPointer ? 'pointer' : 'auto') : 'off');
+    shell.style.setProperty('--flow-duration', `${32 - value.speed * 0.26}s`);
+    shell.style.setProperty('--flow-alpha', String(value.strength / 100));
+    pointer.checked = value.followPointer;
+    for (const { key, slider, output } of ranges) {
+      slider.value = String(value[key]);
+      output.value = key === 'speed' && !value.speed ? t.t('flow.off') : `${value[key]}%`;
+    }
     for (const { key, button } of swatches) button.setAttr('aria-pressed', String(key === value.palette));
   }
 
@@ -86,7 +110,7 @@ export function renderAppearance(
     const apply = actions.createEl('button', { type: 'button', text: t.t('theme.save') });
     apply.addEventListener('click', async () => {
       if (saving) return;
-      const fields = [apply, reset, slider, cancel, ...swatches.map(item => item.button)];
+      const fields = [apply, reset, pointer, cancel, ...ranges.map(item => item.slider), ...swatches.map(item => item.button)];
       saving = true;
       for (const field of fields) field.disabled = true;
       try {

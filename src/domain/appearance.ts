@@ -10,17 +10,29 @@ export type Palette = keyof typeof PALETTES;
 export interface Appearance {
   palette: Palette;
   opacity: number;
+  speed: number;
+  strength: number;
+  followPointer: boolean;
 }
 
-export const DEFAULT_APPEARANCE: Appearance = { palette: 'ocean', opacity: 42 };
+export const DEFAULT_APPEARANCE: Appearance = {
+  palette: 'ocean', opacity: 42, speed: 0, strength: 55, followPointer: false,
+};
+
+function percent(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(0, Math.min(100, Math.round(value))) : fallback;
+}
 
 export function parseAppearance(value: unknown): Appearance {
   if (!value || typeof value !== 'object') return { ...DEFAULT_APPEARANCE };
-  const { palette, opacity } = value as Partial<Appearance>;
+  const { palette, opacity, speed, strength, followPointer } = value as Partial<Appearance>;
   return {
     palette: typeof palette === 'string' && Object.hasOwn(PALETTES, palette)
       ? palette : DEFAULT_APPEARANCE.palette,
-    opacity: typeof opacity === 'number' && Number.isFinite(opacity)
-      ? Math.max(0, Math.min(100, Math.round(opacity))) : DEFAULT_APPEARANCE.opacity,
+    opacity: percent(opacity, DEFAULT_APPEARANCE.opacity),
+    speed: percent(speed, DEFAULT_APPEARANCE.speed),
+    strength: percent(strength, DEFAULT_APPEARANCE.strength),
+    followPointer: followPointer === true,
   };
 }
