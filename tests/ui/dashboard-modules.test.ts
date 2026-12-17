@@ -176,15 +176,46 @@ describe('dashboard secondary modules', () => {
     vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date(2027, 0, 1, 0, 15));
-      const { root } = render(model({ thisWeek: [{ ...topic, dueDate: '2027-01-03' }] }));
+      const { root, actions } = render(model({ thisWeek: [
+        { ...topic, dueDate: '2027-01-03' },
+        { ...topic, dueDate: '2026-12-31', title: 'December' },
+      ] }));
       const days = findAll(root, el => el.tag === 'time');
       expect(days).toHaveLength(7);
       expect(days[0]?.getAttr('datetime')).toBe('2026-12-28');
       expect(days[4]?.getAttr('aria-current')).toBe('date');
       expect(days[6]?.classList.has('has-deadline')).toBe(true);
+      const week = section(root, '本周');
+      days[6]?.parent?.click();
+      expect(findByText(week, 'December')).toBeUndefined();
+      findByText(week, topic.title)?.parent?.click();
+      expect(actions.openPath).toHaveBeenCalledWith(topic.path);
+      days[6]?.parent?.click();
+      expect(findByText(week, 'December')).toBeDefined();
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('omits unused priority columns and aligns priorities across list rows', () => {
+    const basic = render(model({ queue: [topic] }));
+    expect(findByText(basic.root, '优先级')).toBeUndefined();
+    const { root } = render(model({ queue: [{ ...topic, priority: 'P1' }, topicAt(3)] }));
+    const columns = findAll(root, el => el.classList.has('studio-priority'));
+    expect(columns.map(el => el.text)).toEqual(['优先级', 'P1', '—']);
+  });
+
+  it('offers the appropriate first action when the focus is empty', () => {
+    const empty = render(model({ focus: { kind: 'none' } }));
+    const hero = findAll(empty.root, el => el.tag === 'header')[0]!;
+    findByText(hero, '创建选题卡')?.click();
+    expect(empty.actions.createTopic).toHaveBeenCalledOnce();
+    const existing = render(model({ focus: { kind: 'none' }, pickableTopics: [topic] }));
+    findByText(existing.root, '切换当前作品')?.click();
+    expect(existing.actions.openWorkPicker).toHaveBeenCalledOnce();
+    const mobile = render(model({ focus: { kind: 'none' }, mobileReadOnly: true }));
+    const mobileHero = findAll(mobile.root, el => el.tag === 'header')[0]!;
+    expect(findByText(mobileHero, '创建选题卡')).toBeUndefined();
   });
 
   it('combines local deadline filters and search, opens a match and clears empty results', () => {
@@ -258,7 +289,10 @@ describe('dashboard secondary modules', () => {
 
     expect(findAll(week, (element) => element.tag === 'li')).toHaveLength(8);
     expect(findByText(week, '另有 2 项')).toBeDefined();
-    expect(findByText(week, '制作 · 未设置')).toBeDefined();
+    expect(findAll(week, el => el.classList.has('studio-due'))[1]?.text).toBe('未设置');
+    findByText(week, '另有 2 项')?.click();
+    expect(findAll(week, el => el.tag === 'li')).toHaveLength(10);
+    expect(findByText(queue, '列表')?.getAttr('aria-pressed')).toBe('true');
     expect(findAll(queue, (element) => element.tag === 'article')).toHaveLength(6);
     expect(findByText(queue, '第 1/2 页 · 共 9 条')).toBeDefined();
     findByText(queue, '下一页')?.click();
@@ -269,6 +303,8 @@ describe('dashboard secondary modules', () => {
     expect(findByText(queue, 'Topic 9')).toBeUndefined();
     findByText(queue, '列表')?.click();
     expect(findByText(queue, '列表')?.getAttr('aria-pressed')).toBe('true');
+    expect(findAll(queue, el => el.tag === 'span' && el.parent?.tag === 'article' && el.classList.has('studio-deadline'))[0]?.text).toBe('待排期');
+    findByText(queue, '卡片')?.click();
     expect(findByText(queue, '制作 · 未设置 · 未设置')).toBeDefined();
   });
 

@@ -46,6 +46,8 @@ export function renderHero(
     idea.disabled = true;
     idea.setAttr('title', t.t('common.mobileReadonlyMode'));
   }
+  idea.setAttr('aria-label', t.t('idea.captureHeading'));
+  if (!model.mobileReadOnly) idea.setAttr('title', t.t('idea.captureHeading'));
   setIcon(idea.createSpan(), 'plus');
   if (handlers.theme) renderAppearance(parent, menu, handlers.theme, t);
 
@@ -55,7 +57,13 @@ export function renderHero(
 
   if (model.focus.kind === 'none') {
     body.createEl('p', { cls: 'curiosity-hero-message', text: t.t('hero.noFocus') });
-    actionButton(body, t.t('hero.openSettings'), () => handlers.openSettings(), 'curiosity-primary');
+    const actions = body.createDiv({ cls: 'curiosity-hero-actions' });
+    if (!model.mobileReadOnly) {
+      const pick = model.pickableTopics.some(topic => topic.stage !== null);
+      actionButton(actions, pick ? t.t('hero.switchLabel') : t.t('action.createTopicCard'),
+        () => void (pick ? handlers.openWorkPicker() : handlers.createTopic()), 'curiosity-primary');
+    }
+    actionButton(actions, t.t('hero.openSettings'), () => handlers.openSettings());
     return;
   }
 
@@ -75,16 +83,13 @@ export function renderHero(
 
   const topic = model.focus.topic;
   const stage = model.focus.kind === 'ready' ? topic.stage : null;
-  body.createDiv({ cls: 'curiosity-issue-pill', text: t.t('hero.issuePill', { issue: topic.issue }) });
+  const issue = body.createDiv({ cls: 'curiosity-issue-pill' });
+  issue.createSpan({ text: t.t('hero.issuePill', { issue: topic.issue }) });
+  if (stage !== null) issue.createSpan({ cls: 'studio-stage', text: t.stageLabel(stage) });
   body.createEl('h2', { cls: 'curiosity-current-title', text: topic.title });
 
   const facts = body.createDiv({ cls: 'curiosity-hero-facts' });
-  factCard(
-    facts,
-    t.t('hero.currentStageLabel'),
-    stage === null ? t.t('stage.unknown') : t.stageLabel(stage),
-    stage === null ? 'is-invalid' : 'is-stage',
-  );
+  if (stage === null) factCard(facts, t.t('hero.currentStageLabel'), t.t('stage.unknown'), 'is-invalid');
   // 下一步：清单优先——取本期清单第一个未勾选项（跟随真实进度，避免手动 next_action 陈旧）；
   // 清单全部勾选或无清单时，才回退手动 next_action；都没有才显示未设置。
   const firstPendingTask = model.tasks.find((task) => !task.checked)?.text ?? null;
@@ -127,6 +132,10 @@ function renderFocusSwitcher(
   // 只显示"其他"候选：当前焦点已在 Hero 主体展示，无需重复。
   const others = model.focusCandidates.filter((candidate) => !candidate.isActive);
   if (others.length === 0) return;
+  if (others.length > 2 && !model.mobileReadOnly && model.pickableTopics.length) {
+    actionButton(parent, t.t('hero.switchLabel'), () => void handlers.openWorkPicker(), 'studio-pick');
+    return;
+  }
 
   const switcher = parent.createDiv({ cls: 'curiosity-focus-switcher' });
   switcher.createSpan({ cls: 'curiosity-focus-switcher-label', text: t.t('hero.switchLabel') });

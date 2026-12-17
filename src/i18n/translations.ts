@@ -61,7 +61,7 @@ export type TranslationKey =
   | 'project.sync' | 'project.clean' | 'project.staged' | 'project.modified'
   | 'project.untracked' | 'project.conflicts' | 'chart.title' | 'chart.hint'
   | 'chart.coverage'
-  | 'queue.title' | 'queue.empty'
+  | 'queue.priority' | 'queue.due' | 'queue.stage' | 'queue.title' | 'queue.empty'
   | 'pulse.title' | 'pulse.empty' | 'pulse.sourceButton' | 'pulse.sourceButtonAria'
   | 'pulse.noSource' | 'pulse.commentsTitle' | 'pulse.commentsEmpty' | 'pulse.tableCaption'
   | 'pulse.overflowComments' | 'pulse.overflowRows'
@@ -332,6 +332,9 @@ export const TRANSLATIONS: Record<TranslationKey, Record<Locale, string>> = {
   'chart.title': { zh: '复盘对比', en: 'Review comparison' },
   'chart.hint': { zh: '卡片显示单条记录最高值。选择指标查看排名，缺失值不计入。', en: 'Cards show peak values per record. Select a metric to rank available observations.' },
   'chart.coverage': { zh: '{metric} · 有效记录 {count} / {total}', en: '{metric} · {count} of {total} records' },
+  'queue.priority': { zh: '优先级', en: 'Priority' },
+  'queue.due': { zh: '截止日期', en: 'Due date' },
+  'queue.stage': { zh: '阶段', en: 'Stage' },
   'queue.title': { zh: '制作队列', en: 'Production Queue' },
   'queue.empty': { zh: '暂无后续制作队列。', en: 'No upcoming production queue.' },
   'pulse.title': { zh: '渠道脉搏', en: 'Channel Pulse' },

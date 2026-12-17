@@ -87,6 +87,7 @@ export class DashboardRenderer {
 
     const shell = container.createDiv({ cls: 'curiosity-dashboard-shell' });
     shell.dataset.activeTab = activeTab;
+    shell.setAttr('lang', t.locale);
     shell.addClass('curiosity-edition');
     shell.setAttr('data-palette', handlers.theme?.current.palette ?? 'paper');
     const rail = shell.createEl('aside', { cls: 'studio-rail' });

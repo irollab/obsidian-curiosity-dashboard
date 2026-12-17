@@ -1,3 +1,4 @@
+import { setIcon } from 'obsidian';
 import type { DashboardModel, TopicRecord } from '@/domain/models';
 import { STAGES, stageIndex, type Stage } from '@/domain/stages';
 import type { Translator } from '@/i18n/translator';
@@ -132,6 +133,8 @@ function renderTasks(
     return;
   }
 
+  const done = model.tasks.filter(task => task.checked).length;
+  card.createSpan({ cls: 'studio-completion', text: `${done} / ${model.tasks.length}` });
   const list = card.createEl('ul', { cls: 'curiosity-task-list' });
   for (const task of model.tasks) {
     const item = list.createEl('li');
@@ -162,18 +165,20 @@ function renderQuickLook(
     attr: { 'aria-labelledby': 'curiosity-quick-look-title' },
   });
   card.createEl('h3', { text: t.t('mission.quickLook'), attr: { id: 'curiosity-quick-look-title' } });
-  const links: ReadonlyArray<[string, string | null]> = [
-    [t.t('link.topicCard'), topic.path],
-    [t.t('link.script'), topic.scriptPath],
-    [t.t('link.asset'), topic.assetPath],
-    [t.t('link.review'), topic.reviewPath],
+  const links: ReadonlyArray<[string, string | null, string]> = [
+    [t.t('link.topicCard'), topic.path, 'notebook-text'],
+    [t.t('link.script'), topic.scriptPath, 'file-text'],
+    [t.t('link.asset'), topic.assetPath, 'folder-closed'],
+    [t.t('link.review'), topic.reviewPath, 'chart-no-axes-column'],
   ];
-  const available = links.filter((entry): entry is [string, string] => entry[1] !== null);
+  const available = links.filter((entry): entry is [string, string, string] => entry[1] !== null);
   if (available.length > 0) {
     const list = card.createEl('ul', { cls: 'curiosity-quick-links' });
-    for (const [label, path] of available) {
+    for (const [label, path, icon] of available) {
       const item = list.createEl('li');
       const button = item.createEl('button', { text: label, type: 'button' });
+      setIcon(button.createSpan({ attr: { 'aria-hidden': 'true' } }), icon);
+      button.setAttr('title', path);
       button.setAttr('aria-label', t.t('common.labelPath', { label, path }));
       button.addEventListener('click', () => void handlers.openPath(path));
     }
