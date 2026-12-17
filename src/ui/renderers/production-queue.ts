@@ -42,6 +42,8 @@ export function renderProductionQueue(
     const button = stats.createEl('button', { type: 'button', attr: { 'data-filter': key } });
     button.createSpan({ text: t.t(`queue.${key}`) });
     button.createEl('strong', { text: String(count) });
+    const share = button.createSpan({ cls: 'studio-share', attr: { 'aria-hidden': 'true' } });
+    share.style.setProperty('--share', `${rows.length ? count / rows.length * 100 : 0}%`);
     button.addEventListener('click', () => {
       position = 0;
       selected = key;

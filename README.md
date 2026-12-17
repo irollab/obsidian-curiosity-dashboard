@@ -35,6 +35,8 @@
 
 工作台使用 [Fluid Glass UI](https://github.com/csuyincs-creator/fluidglass-ui/blob/main/README.zh-CN.md) 的 WebGL 着色器和玻璃材质。移动指针或触摸卡片可扰动流体。「外观」里的玻璃不透明度默认 8%，已保存的设置会保留。背景流动速度只控制封面，卡片独立播放。
 
+默认纸色主题沿用封面的松绿、赭红、青灰和金棕。制作队列中，每条细线表示该组作品占全部作品的比例，亮点标记当前筛选项。工作流随窗口宽度调整列数，展开模板时会独占一行。
+
 指标卡高 144px，任务、工程、工作流等内容卡随内容增高。卡片共享最多 8 个 WebGL 上下文，超出预算或无法使用 WebGL 时自动切换为 CSS 效果。系统开启「减少动态效果」时使用静态材质。
 
 渲染器和样式已针对 Obsidian 的视图生命周期与布局调整。原作者为 csuyincs-creator（清晨方白晓），[Apache-2.0 许可及修改说明](src/vendor/fluidglass/LICENSE.txt) 随插件打包。所有材质资源均在本地运行。

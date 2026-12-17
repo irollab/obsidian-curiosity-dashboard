@@ -383,7 +383,7 @@ const targets = [
   '.curiosity-queue-grid[data-view="cards"] .curiosity-queue-card',
   '.curiosity-orbit-card', '.curiosity-schedule', '.curiosity-week-stat',
   '.curiosity-metric-tile', '.curiosity-project-card', '.curiosity-workflow-card',
-  '.curiosity-subcard', '.curiosity-theme-sample',
+  '.curiosity-mission-grid', '.curiosity-theme-sample',
 ].join(',');
 
 const accents = {
@@ -394,9 +394,19 @@ const accents = {
 };
 const original = [PRESETS.cyan, PRESETS.original, PRESETS.klein, PRESETS.chrome];
 
+// Echo the pine, sunset and distant ridges of the paper cover.
+const paper = [
+  { a: '#81ad99', b: '#c6b891', c: '#225858' },
+  { a: '#ed7845', b: '#ffb560', c: '#892e20' },
+  { a: '#91aec6', b: '#92a69b', c: '#314c62' },
+  { a: '#d9b678', b: '#e19854', c: '#765539' },
+  { a: '#b8b9a1', b: '#acc3b8', c: '#3a4b44' },
+];
+
 function configFor(shell, index) {
   const variant = DEFAULT_CARD_VARIANTS[index % DEFAULT_CARD_VARIANTS.length];
-  const palette = accents[shell.dataset.palette] || original[index % original.length];
+  const series = shell.dataset.palette === 'paper' ? paper : original;
+  const palette = accents[shell.dataset.palette] || series[index % series.length];
   const surface = clamp(shell.dataset.glassOpacity ?? 8, 0, 100) / 100;
   return { ...variant, ...palette, key: String(index), surface };
 }

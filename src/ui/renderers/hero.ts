@@ -120,11 +120,12 @@ export function renderHero(
   }
   actionButton(actions, t.t('hero.viewTopic'), () => void handlers.openPath(topic.path));
 
-  renderFocusSwitcher(body, model, handlers, t);
+  renderFocusSwitcher(body, actions, model, handlers, t);
 }
 
 function renderFocusSwitcher(
   parent: HTMLElement,
+  actions: HTMLElement,
   model: DashboardModel,
   handlers: DashboardHandlers,
   t: Translator,
@@ -133,7 +134,7 @@ function renderFocusSwitcher(
   const others = model.focusCandidates.filter((candidate) => !candidate.isActive);
   if (others.length === 0) return;
   if (others.length > 2 && !model.mobileReadOnly && model.pickableTopics.length) {
-    actionButton(parent, t.t('hero.switchLabel'), () => void handlers.openWorkPicker(), 'studio-pick');
+    actionButton(actions, t.t('hero.switchLabel'), () => void handlers.openWorkPicker(), 'studio-pick');
     return;
   }
 
