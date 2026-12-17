@@ -2,7 +2,7 @@
 
 ## 手动安装
 
-1. 下载 [v0.1.7 插件包](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.7/curiosity-dashboard-0.1.7.zip)，解压得到 `curiosity-dashboard`。
+1. 下载 [v0.1.8 插件包](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.8/curiosity-dashboard-0.1.8.zip)，解压得到 `curiosity-dashboard`。
 2. 把整个文件夹放入目标笔记库的 `.obsidian/plugins/`。
 3. 检查 `curiosity-dashboard/` 下直接包含 `main.js`、`manifest.json`、`styles.css` 和 `fonts/`，避免重复嵌套。
 4. 重启 Obsidian，或在“设置 → 第三方插件”中点击重新加载。
@@ -12,7 +12,7 @@
 
 ## 安装选题、脚本和复盘模板
 
-使用「创建选题」「创建脚本」「创建复盘」前，先[下载模板包](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.7/curiosity-templates.zip)。已安装 v0.1.6 的用户可以直接使用，无需重装插件。
+使用「创建选题」「创建脚本」「创建复盘」前，先[下载模板包](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.8/curiosity-templates.zip)。已有三份模板的用户可继续使用，升级插件时请保留自定义模板。
 
 1. 解压后，把 `99-模板` 和三个内容目录放到笔记库根目录，与 `.obsidian` 同级。已有目录请合并，跳过同名文件，保留自己的模板。
 2. 确认 `99-模板` 下直接放着 `选题卡模板.md`、`脚本大纲模板.md` 和 `发布复盘模板.md`。如果用自定义路径，请在插件设置中指定对应文件。

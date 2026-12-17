@@ -1,0 +1,59 @@
+name: Release v0.1.8
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-0.1.8.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - name: Check template files and output directories
+        run: |
+          unzip -t examples/curiosity-templates.zip
+          unzip -q examples/curiosity-templates.zip -d "$RUNNER_TEMP/templates"
+          diff -r examples/99-模板 "$RUNNER_TEMP/templates/99-模板"
+          for dir in 10-选题池/待评估 40-脚本大纲/草稿 60-发布复盘; do
+            test -d "$RUNNER_TEMP/templates/$dir"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-0.1.8
+          path: |
+            dist/curiosity-dashboard-0.1.8.zip
+            examples/curiosity-templates.zip
+            manifest.json
+            styles.css
+            main.js
+            docs/release-0.1.8.md
+          if-no-files-found: error
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-0.1.8
+      - name: Publish verified artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v0.1.8 --target "$GITHUB_SHA" \
+            --title 'Curiosity Dashboard v0.1.8' --notes-file docs/release-0.1.8.md \
+            dist/curiosity-dashboard-0.1.8.zip examples/curiosity-templates.zip \
+            main.js manifest.json styles.css

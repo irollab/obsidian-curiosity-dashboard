@@ -1,18 +1,14 @@
-**Curiosity Dashboard · v0.1.7**
+**Curiosity Dashboard · v0.1.8**
 
 `Chase your curiosity` — 把创作者 Vault 中的本地 Markdown 变成 Obsidian 内容生产工作台。从「灵感发现」到「发布复盘」，一条完整的内容生产流水线。
 
-[下载插件 v0.1.7](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.7/curiosity-dashboard-0.1.7.zip) · [下载三份创作模板](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.7/curiosity-templates.zip) · [安装说明](#安装)
+[下载插件 v0.1.8](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.8/curiosity-dashboard-0.1.8.zip) · [下载三份创作模板](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.8/curiosity-templates.zip) · [安装说明](#安装)
 
-## 创作概览（main 分支预览）
-
-新安装默认使用「宣纸」主题。首页集中展示当前作品、下一步任务与本周日历，点击带圆点的日期可筛选当天到期的作品，再点一次恢复整周。制作队列默认使用列表，未填写优先级时自动隐藏该列。宽屏左侧可切换页面，窄屏顶部切换视图、底部打开快捷入口。已有主题会保留，点「外观 → 宣纸 → 保存主题」即可切换。山景随插件内置，Vault 自定义封面优先。下方 v0.1.7 下载及截图仍对应已发布版本。
+![宣纸主题中的创作概览](docs/screenshots/studio-overview.png)
 
 # 这是什么
 
-一个为**技术型自媒体创作者**打造的 Obsidian 插件。它不替你写内容，而是把你 Vault 里已有的选题卡、脚本、素材、发布复盘组织成一个**可视化驾驶舱**，并接通外部热点信号，解决「没灵感时不知做什么选题」的难题。
-
-核心闭环：
+Curiosity Dashboard 将笔记库中的选题、脚本、任务和发布数据整理到六个页面。打开概览就能看到当前作品、下一步和本周排期。需要新选题时，可以把外部热点与读者反馈放在一起挑选，生成一份选题提示词。
 
 ```
 发现热点 × 受众反馈 → 拼 Codex 选题提示词 → 写卡到选题池
@@ -21,17 +17,11 @@
 
 # 功能总览
 
-工作台包含概览、任务、工作流、立项、发现和数据六个页面。
+## v0.1.8 新功能
 
-## 主分支预览（尚未包含在 v0.1.7 安装包中）
-
-以下截图来自 Linux 版 Obsidian 1.15.1 的独立示例库，使用「宣纸」主题和演示数据。
-
-[创作概览](docs/screenshots/studio-overview.png) · [任务管理](docs/screenshots/studio-tasks.png) · [创作工作流](docs/screenshots/studio-workflow.png) · [选题立项](docs/screenshots/studio-promote.png) · [灵感发现](docs/screenshots/studio-discover.png) · [发布复盘](docs/screenshots/studio-data.png)
+新安装默认使用「宣纸」主题，已有配色会保留。要切换到截图中的外观，打开「外观 → 宣纸 → 保存主题」。山景随插件内置，也可以使用笔记库中的自定义封面。
 
 ### 流体玻璃卡片
-
-![Obsidian 客户端中的流体玻璃复盘卡片](docs/screenshots/studio-data.png)
 
 工作台使用 [Fluid Glass UI](https://github.com/csuyincs-creator/fluidglass-ui/blob/main/README.zh-CN.md) 的 WebGL 着色器和玻璃材质。移动指针或触摸卡片可扰动流体。「外观」里的玻璃不透明度默认 8%，已保存的设置会保留。背景流动速度只控制封面，卡片独立播放。
 
@@ -41,7 +31,7 @@
 
 渲染器和样式已针对 Obsidian 的视图生命周期与布局调整。原作者为 csuyincs-creator（清晨方白晓），[Apache-2.0 许可及修改说明](src/vendor/fluidglass/LICENSE.txt) 随插件打包。所有材质资源均在本地运行。
 
-### 其他功能
+### 六个页面的更新
 
 - **工程目录直达**在桌面端「任务 → 创作工程 → 管理目录」中填写本机文件夹的绝对路径，点击「固定目录」。点击目录名可在系统文件管理器打开。取消固定只移除快捷方式。路径和监控开关保存在本机当前笔记库的本地存储中，不写入笔记。
 - **Git 状态监控**需要系统能找到 Git。只为你信任的仓库根目录勾选监控，已有快捷方式点「配置 Git」即可设置。任务面板显示期间每分钟检查一次，也可以手动刷新或停止监控。展示分支、暂存、未暂存、未跟踪和冲突状态。未跟踪目录按 Git 默认方式合并计数，子模块不计。领先和落后以本地已有的上游引用为准，插件不会执行 fetch、pull、commit 或 push。
@@ -53,14 +43,14 @@
 - **动态背景**在「外观」中将「背景流动速度」调到大于零，调整流光强度或开启「跟随鼠标」。速度或强度为零时关闭。默认保持静态，尊重系统的减少动态效果设置。
 
 ## 概览（Overview）
-Hero 大图焦点（当前期数 / 阶段 / 下一步）+ 焦点切换器 + 本周排期 + 制作队列 + 渠道脉搏 + 快捷操作。
+从封面打开当前脚本或选题卡。点击日历中带圆点的日期可筛选当天到期的作品，再点一次恢复整周。制作队列默认显示列表，未填写优先级时隐藏该列。
 
 - **制作队列**可按标题、期数、阶段搜索，或点统计卡筛选。选择「3D 环形」后，横向拖动、点两侧卡片或按左右方向键切换作品，点中央卡片或按 Enter 打开笔记。
 - **时间轴**按本地截止日排列队列作品，显示下一步并高亮当前阶段。无日期和无效日期排在末尾。它展示当前排期，不记录历史阶段变更。
 - **外观**位于顶部菜单。六款配色和 0–100% 玻璃不透明度可实时预览。桌面端点「保存主题」后生效于下次打开，取消或按 Esc 放弃预览。移动端仅预览。
 
 ## 任务（Tasks）
-五阶段 Checklist + 关联文件 + 受控推进（策划→制作→发布）。
+先检查跨选题待办，再从任务中心打开关联文件或推进当前作品的制作阶段。
 
 ## 工作流（Workflow）
 把 `99-模板/codex-提示词/` 下的提示词模板搬进面板，按阶段分组、一键复制到剪贴板，粘进 Codex/Claude Code 执行。冷启动点「生成默认提示词模板」即可获得 11 个内置工作流动作（收集灵感→评估→脚本大纲→扩写→发布素材→复盘→沉淀→联网核验热点→周复盘 等）。
@@ -81,41 +71,36 @@ Hero 大图焦点（当前期数 / 阶段 / 下一步）+ 焦点切换器 + 本�
 - **打开 Tab 自动刷新**：缓存超过 TTL（默认 6 小时）或为空时自动抓一次；手动刷新也随时可用。
 
 ## 数据（Data）
-渠道脉搏表格：平台彩色标签、各指标列分色（播放=蓝 / 点赞=粉 / 收藏=金 / 评论=紫 / 分享=绿）、**每列最高值放大突出**，重点数据一目了然。可验证的评论需求与样本。
+
+选择指标查看各平台排名，点表格下方的入口回到复盘原文。切换指标时，排名会根据有记录的平台重新计算。
 
 # 截图
 
-## v0.1.7 制作队列与外观
+以下画面来自 Linux 版 Obsidian 1.15.1 的独立示例库，使用演示数据。页面顶部展示了创作概览。
 
-下面是新版组件在浏览器中使用虚构数据渲染的预览。背景和字体会随本地配置变化。
+| 任务管理 | 选题立项 |
+| --- | --- |
+| ![跨选题待办和完成率](docs/screenshots/studio-tasks.png) | ![待评估选题与期数排序](docs/screenshots/studio-promote.png) |
+| **创作工作流** | **灵感发现** |
+| ![按阶段浏览提示词](docs/screenshots/studio-workflow.png) | ![热点来源与受众反馈筛选](docs/screenshots/studio-discover.png) |
 
-**3D 环形浏览** · 搜索、筛选后，拖动卡片切换作品。[查看窄屏布局](docs/screenshots/narrow.png)
+### 发布复盘
 
-![3D 环形制作队列](docs/screenshots/orbit.png)
+![复盘指标、排名和平台明细](docs/screenshots/studio-data.png)
 
-**实时外观设置** · 打开顶栏「外观」预览五种配色，调整玻璃不透明度。
+### 制作队列与外观
 
-![翡翠主题与玻璃不透明度设置](docs/screenshots/theme.png)
+| 3D 环形浏览 | 制作时间轴 |
+| --- | --- |
+| ![按作品浏览制作队列](docs/screenshots/orbit.png) | ![按截止日期查看制作阶段](docs/screenshots/timeline.png) |
 
-**制作时间轴** · 按截止日查看作品、下一步和当前阶段。
-
-![制作时间轴与当前阶段](docs/screenshots/timeline.png)
-
-## 其他面板
-
-![概览](docs/screenshots/overview.png)
-
-![发现 tab](docs/screenshots/discover.png)
-
-![工作流 tab](docs/screenshots/workflow.png)
-
-![数据 tab](docs/screenshots/data.png)
+[查看窄屏布局](docs/screenshots/narrow.png) · [查看翡翠主题及玻璃不透明度设置](docs/screenshots/theme.png)
 
 # 安装
 
 ## 方式一：下载 Release（推荐普通用户）
 
-下载 [curiosity-dashboard-0.1.7.zip](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.7/curiosity-dashboard-0.1.7.zip)，解压后把整个 `curiosity-dashboard` 文件夹放到笔记库的 `.obsidian/plugins/` 下，保留 `fonts/`。请勿下载 GitHub 自动生成的 Source code 压缩包作为插件安装。
+下载 [curiosity-dashboard-0.1.8.zip](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.8/curiosity-dashboard-0.1.8.zip)，解压后把整个 `curiosity-dashboard` 文件夹放到笔记库的 `.obsidian/plugins/` 下，保留 `fonts/`。请勿下载 GitHub 自动生成的 Source code 压缩包作为插件安装。
 
 从旧版本升级时，先关闭插件并备份笔记库，再合并同名目录，替换插件文件并保留已有的 `data.json` 和自定义模板。
 
@@ -126,9 +111,10 @@ Hero 大图焦点（当前期数 / 阶段 / 下一步）+ 焦点切换器 + 本�
 ├── main.js
 ├── manifest.json
 ├── styles.css
-└── fonts/
-    ├── SmileySans-Oblique.woff2
-    └── OFL.txt
+├── fonts/
+│   ├── SmileySans-Oblique.woff2
+│   └── OFL.txt
+└── src/vendor/fluidglass/LICENSE.txt
 ```
 
 然后在 Obsidian：**设置 → 第三方插件 → 关闭「安全模式」→ 找到「Curiosity Dashboard」→ 启用**。
@@ -137,7 +123,7 @@ Hero 大图焦点（当前期数 / 阶段 / 下一步）+ 焦点切换器 + 本�
 
 ## 安装选题、脚本和复盘模板
 
-使用「创建选题」「创建脚本」「创建复盘」前，先[下载模板包](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.7/curiosity-templates.zip)。已安装 v0.1.6 的用户可以直接使用，无需重装插件。
+使用「创建选题」「创建脚本」「创建复盘」前，先[下载模板包](https://github.com/irollab/obsidian-curiosity-dashboard/releases/download/v0.1.8/curiosity-templates.zip)。已有三份模板的用户可继续使用，升级插件时请保留自定义模板。
 
 1. 解压后，把 `99-模板` 和三个内容目录放到笔记库根目录，与 `.obsidian` 同级。已有目录请合并，跳过同名文件，保留自己的模板。
 2. 确认 `99-模板` 下直接放着 `选题卡模板.md`、`脚本大纲模板.md` 和 `发布复盘模板.md`。如果用自定义路径，请在插件设置中指定对应文件。
@@ -233,14 +219,16 @@ dist/curiosity-dashboard/manifest.json
 dist/curiosity-dashboard/styles.css
 dist/curiosity-dashboard/fonts/SmileySans-Oblique.woff2
 dist/curiosity-dashboard/fonts/OFL.txt
+dist/curiosity-dashboard/src/vendor/fluidglass/LICENSE.txt
 dist/curiosity-dashboard-<version>.zip
 ```
 
-插件 ZIP 中只有 `curiosity-dashboard/` 下的发布文件，不包含源码、示例、用户数据或背景图：
+插件 ZIP 中只有 `curiosity-dashboard/` 下的发布文件，包含内置山景，不包含用户笔记或自定义封面。
 
 - `main.js`、`manifest.json`、`styles.css` — 插件主体。
 - `fonts/SmileySans-Oblique.woff2` — 得意黑 Smiley Sans v2.0.1 网页字体，仅用于展示性标题/期数，离线加载。
 - `fonts/OFL.txt` — Smiley Sans 的 SIL Open Font License 1.1 全文。
+- `src/vendor/fluidglass/LICENSE.txt` — Fluid Glass UI 许可及修改说明。
 
 Release 另附 `curiosity-templates.zip`，提供三份 Markdown 模板及默认输出目录。它应解压到笔记库根目录。
 
