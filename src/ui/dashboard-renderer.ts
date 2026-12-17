@@ -1,5 +1,6 @@
 import { setIcon } from 'obsidian';
 
+import type { ProjectAccess } from '@/adapters/local-projects';
 import type { AudienceSignal, Hotspot } from '@/domain/discovery';
 import type { ChecklistTask, DashboardModel, TopicRecord } from '@/domain/models';
 import type { Stage } from '@/domain/stages';
@@ -11,6 +12,7 @@ import { renderHero } from './renderers/hero';
 import { renderMissionControl } from './renderers/mission-control';
 import { renderTopicTasks, type TaskFilters } from './renderers/topic-tasks';
 import { renderThisWeek } from './renderers/this-week';
+import { renderProjects } from './renderers/projects';
 import { renderProductionQueue } from './renderers/production-queue';
 import { renderChannelPulse } from './renderers/channel-pulse';
 import { renderQuickActions } from './renderers/quick-actions';
@@ -24,6 +26,7 @@ export type AssociationField = 'script_path' | 'asset_path' | 'review_path';
 
 export interface DashboardHandlers {
   theme?: ThemeControls;
+  projects?: ProjectAccess;
   readTopic?(path: string): Promise<string>;
   openPath(path: string): Promise<void>;
   toggleTask(path: string, task: ChecklistTask): Promise<void>;
@@ -51,6 +54,13 @@ export interface DashboardHandlers {
 }
 
 export class DashboardRenderer {
+  private stopProjects: (() => void) | undefined;
+
+  dispose(): void {
+    this.stopProjects?.();
+    this.stopProjects = undefined;
+  }
+
   private readonly taskFilters: TaskFilters = { filter: 'pending', query: '', page: 0 };
 
   render(
@@ -62,6 +72,7 @@ export class DashboardRenderer {
     initialWorkflowGroup: WorkflowGroup | null = null,
     hotspotsLoading = false,
   ): HTMLButtonElement {
+    this.dispose();
     container.empty();
     container.addClass('curiosity-dashboard');
 
@@ -140,11 +151,14 @@ export class DashboardRenderer {
       } else if (id === 'discover') {
         renderDiscoverDeck(panel, model, handlers, t, hotspotsLoading);
       } else if (id === 'tasks') {
+        if (handlers.projects && !model.mobileReadOnly) {
+          this.stopProjects = renderProjects(panel, handlers.projects, t);
+        }
         void renderTopicTasks(panel, model, handlers, t, this.taskFilters);
         renderMissionControl(panel, model, handlers, t);
         renderThisWeek(panel, model, handlers.openPath, t);
       } else {
-        renderChannelPulse(panel, model, handlers.openPath, t);
+        renderChannelPulse(panel, model, handlers.openPath, t, true);
       }
     }
 

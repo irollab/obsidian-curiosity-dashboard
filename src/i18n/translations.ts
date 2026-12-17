@@ -53,6 +53,14 @@ export type TranslationKey =
   | 'board.search' | 'board.noMatch' | 'board.none' | 'board.loading'
   | 'board.empty' | 'board.skipped' | 'flow.speed' | 'flow.strength'
   | 'flow.off' | 'flow.pointer'
+  | 'project.configure' | 'project.stop' | 'project.title' | 'project.local' | 'project.refresh' | 'project.add'
+  | 'project.path' | 'project.trust' | 'project.pin' | 'project.storage'
+  | 'project.invalid' | 'project.duplicate' | 'project.updated' | 'project.open'
+  | 'project.openFailed' | 'project.remove' | 'project.unpin' | 'project.checking'
+  | 'project.missing' | 'project.notRepo' | 'project.noGit' | 'project.failed'
+  | 'project.sync' | 'project.clean' | 'project.staged' | 'project.modified'
+  | 'project.untracked' | 'project.conflicts' | 'chart.title' | 'chart.hint'
+  | 'chart.coverage'
   | 'queue.title' | 'queue.empty'
   | 'pulse.title' | 'pulse.empty' | 'pulse.sourceButton' | 'pulse.sourceButtonAria'
   | 'pulse.noSource' | 'pulse.commentsTitle' | 'pulse.commentsEmpty' | 'pulse.tableCaption'
@@ -291,6 +299,37 @@ export const TRANSLATIONS: Record<TranslationKey, Record<Locale, string>> = {
   'flow.strength': { zh: '流光强度', en: 'Glow strength' },
   'flow.off': { zh: '关闭', en: 'Off' },
   'flow.pointer': { zh: '跟随鼠标', en: 'Follow pointer' },
+  'project.configure': { zh: '配置 Git', en: 'Set up Git' },
+  'project.stop': { zh: '停止监控', en: 'Stop monitoring' },
+  'project.title': { zh: '创作工程', en: 'Projects' },
+  'project.local': { zh: '仅保存在本机 · 点击目录名打开', en: 'Stored locally · Click a name to open' },
+  'project.refresh': { zh: '刷新状态', en: 'Refresh' },
+  'project.add': { zh: '管理目录', en: 'Manage folders' },
+  'project.path': { zh: '本机目录的绝对路径', en: 'Absolute local folder path' },
+  'project.trust': { zh: '为此可信仓库启用 Git 监控（每分钟）', en: 'Monitor Git in this trusted repository every minute' },
+  'project.pin': { zh: '固定目录', en: 'Pin folder' },
+  'project.storage': { zh: '无法保存本机目录列表', en: 'Could not save local folders' },
+  'project.invalid': { zh: '请填写已存在的本机文件夹绝对路径', en: 'Enter an existing absolute local folder path' },
+  'project.duplicate': { zh: '该目录已固定', en: 'Folder already pinned' },
+  'project.updated': { zh: '本地 Git · 更新于 {time} · 每分钟刷新', en: 'Local Git · Updated {time} · Every minute' },
+  'project.open': { zh: '打开目录 {name}', en: 'Open folder {name}' },
+  'project.openFailed': { zh: '无法打开目录，请检查路径和访问权限', en: 'Cannot open folder. Check the path and permissions.' },
+  'project.remove': { zh: '取消固定', en: 'Unpin' },
+  'project.unpin': { zh: '取消固定 {name}', en: 'Unpin {name}' },
+  'project.checking': { zh: '正在读取 Git 状态…', en: 'Checking Git…' },
+  'project.missing': { zh: '目录不可用', en: 'Folder unavailable' },
+  'project.notRepo': { zh: '请选择 Git 仓库根目录', en: 'Select the Git repository root' },
+  'project.noGit': { zh: '未找到 Git，请检查安装和 PATH', en: 'Git not found. Check installation and PATH.' },
+  'project.failed': { zh: '读取失败，请检查权限或稍后刷新', en: 'Cannot read status. Check permissions or retry.' },
+  'project.sync': { zh: '领先 {ahead} · 落后 {behind}', en: '{ahead} ahead · {behind} behind' },
+  'project.clean': { zh: '工作区干净', en: 'Clean' },
+  'project.staged': { zh: '已暂存 {count}', en: 'Staged {count}' },
+  'project.modified': { zh: '未暂存 {count}', en: 'Unstaged {count}' },
+  'project.untracked': { zh: '未跟踪 {count}', en: 'Untracked {count}' },
+  'project.conflicts': { zh: '冲突 {count}', en: 'Conflicts {count}' },
+  'chart.title': { zh: '复盘对比', en: 'Review comparison' },
+  'chart.hint': { zh: '卡片显示单条记录最高值。选择指标查看排名，缺失值不计入。', en: 'Cards show peak values per record. Select a metric to rank available observations.' },
+  'chart.coverage': { zh: '{metric} · 有效记录 {count} / {total}', en: '{metric} · {count} of {total} records' },
   'queue.title': { zh: '制作队列', en: 'Production Queue' },
   'queue.empty': { zh: '暂无后续制作队列。', en: 'No upcoming production queue.' },
   'pulse.title': { zh: '渠道脉搏', en: 'Channel Pulse' },

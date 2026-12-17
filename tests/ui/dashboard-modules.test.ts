@@ -318,9 +318,15 @@ describe('dashboard secondary modules', () => {
     const { root } = render(model({ commentEvidence, metrics }), 'data');
     const pulse = section(root, '渠道脉搏');
 
-    expect(findAll(pulse, (element) => element.tag === 'tbody')[0]?.children).toHaveLength(12);
-    expect(findByText(pulse, '平台 12')).toBeDefined();
-    expect(findByText(pulse, '平台 13')).toBeUndefined();
+    const table = findAll(pulse, (element) => element.tag === 'tbody')[0]!;
+    expect(table.children).toHaveLength(12);
+    expect(findByText(table, '平台 12')).toBeDefined();
+    expect(findByText(table, '平台 13')).toBeUndefined();
+    const chart = findAll(pulse, element => element.classList.has('curiosity-review-chart'))[0]!;
+    expect(findByText(chart, '平台 13')).toBeDefined();
+    expect(findByText(chart, '播放/观看 · 有效记录 14 / 14')).toBeDefined();
+    findByText(chart, '收藏')!.parent!.click();
+    expect(findByText(chart, '收藏 · 有效记录 1 / 14')).toBeDefined();
     expect(findByText(pulse, '收藏')).toBeDefined();
     expect(findByText(pulse, '另有 2 条平台数据')).toBeDefined();
     expect(findAll(pulse, (element) => element.tag === 'blockquote')).toHaveLength(8);

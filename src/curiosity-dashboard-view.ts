@@ -1,5 +1,6 @@
 import { ItemView, Notice, Platform, TFile, TFolder, type WorkspaceLeaf } from 'obsidian';
 
+import { localProjects } from '@/adapters/local-projects';
 import { DEFAULT_APPEARANCE, type Appearance } from '@/domain/appearance';
 import type { ChecklistTask, DashboardModel, TopicRecord } from '@/domain/models';
 import type { WorkflowAction } from '@/domain/workflow';
@@ -80,6 +81,7 @@ export class CuriosityDashboardView extends ItemView {
   }
 
   override async onClose(): Promise<void> {
+    this.renderer.dispose();
     this.refreshController.dispose();
     this.lastModel = null;
     this.contentEl.empty();
@@ -98,6 +100,7 @@ export class CuriosityDashboardView extends ItemView {
   }
 
   private prepareContent(stateClass: string): void {
+    this.renderer.dispose();
     this.contentEl.empty();
     this.contentEl.addClass('curiosity-dashboard');
     this.contentEl.removeClass(
@@ -124,6 +127,7 @@ export class CuriosityDashboardView extends ItemView {
         current: this.plugin.settings.appearance ?? DEFAULT_APPEARANCE,
         ...(model.mobileReadOnly ? {} : { save: (value: Appearance) => this.saveAppearance(value) }),
       },
+      ...(Platform.isDesktopApp && !model.mobileReadOnly ? { projects: localProjects(this.app) } : {}),
       readTopic: (path) => this.plugin.gateway.read(path),
       openPath: (path) => this.openPath(path),
       toggleTask: (path, task) => this.toggleTask(path, task),

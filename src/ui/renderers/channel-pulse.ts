@@ -2,6 +2,7 @@ import type { DashboardModel, MetricRow } from '@/domain/models';
 import type { TranslationKey } from '@/i18n/translations';
 import type { Translator } from '@/i18n/translator';
 
+import { parseMetricValue, renderReviewChart } from './review-chart';
 import { focusMeta, renderWindowTitlebar } from './window-frame';
 
 type MetricKey = keyof MetricRow;
@@ -24,6 +25,7 @@ export function renderChannelPulse(
   model: DashboardModel,
   openPath: (path: string) => Promise<void>,
   t: Translator,
+  chart = false,
 ): void {
   const section = parent.createEl('section', {
     cls: 'curiosity-section curiosity-channel-pulse',
@@ -33,6 +35,7 @@ export function renderChannelPulse(
   if (model.metrics.length === 0) {
     section.createEl('p', { text: t.t('pulse.empty') });
   } else {
+    if (chart) renderReviewChart(section, model.metrics, t);
     renderMetricsTable(section, model.metrics, t);
   }
 
@@ -80,22 +83,6 @@ const METRIC_ACCENT: Record<MetricKey, string> = {
   comments: '#7c5cff',
   shares: '#2ec27e',
 };
-
-// 把形如「1.2万」「3,200」「85w」的中文数据文案解析为可比较的数值，用于判定高值。
-function parseMetricValue(raw: string | null): number | null {
-  if (raw === null || raw === undefined) return null;
-  const text = String(raw).trim();
-  if (text.length === 0 || text === '—' || text === '-') return null;
-  const match = /^([\d.]+)\s*(亿|万|w|k)?/i.exec(text);
-  if (match === null) return null;
-  const base = Number.parseFloat(match[1] ?? '');
-  if (!Number.isFinite(base)) return null;
-  const unit = (match[2] ?? '').toLowerCase();
-  if (unit === '亿') return base * 1e8;
-  if (unit === '万' || unit === 'w') return base * 1e4;
-  if (unit === 'k') return base * 1e3;
-  return base;
-}
 
 function renderMetricsTable(parent: HTMLElement, rows: MetricRow[], t: Translator): void {
   const visible = COLUMNS.filter(([key]) =>
